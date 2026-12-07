@@ -16,6 +16,7 @@
       "blocks": {
         "message_BRwFzC": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "YOUR BLACK FRIDAY GIFT IS HERE: ENJOY <strong>25% OFF</strong> WITH CODE <strong>JUSTFORYOU25</strong> & DISCOVER OUR SHOWROOM OFFERS"
           }
@@ -29,7 +30,6 @@
         },
         "message_YGpWWa": {
           "type": "message",
-          "disabled": true,
           "settings": {
             "text": "Spedizione gratuita in Italia per ordini sopra €200"
           }
@@ -43,7 +43,6 @@
         },
         "message_pgGXti": {
           "type": "message",
-          "disabled": true,
           "settings": {
             "text": "Spediamo in tutto il mondo, ovunque tu sia"
           }
