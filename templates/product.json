@@ -90,14 +90,15 @@
         },
         "feature_with_icon_9JYi3j": {
           "type": "feature_with_icon",
+          "disabled": true,
           "settings": {
             "text": "<strong>Spedizione gratuita sopra a € 200 e resi semplificati</strong>",
             "link": "",
             "icon": "picto-delivery-truck",
             "icon_width": 16,
-            "background": "#F9F4F0",
+            "background": "#f9f4f0",
             "text_color": "#564747",
-            "border_color": "#DEDEDE"
+            "border_color": "#dedede"
           }
         },
         "complementary_products_HJV7kX": {
