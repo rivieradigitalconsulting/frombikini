@@ -26,6 +26,7 @@
       endfor
     -%}
 
+    <!-- DBG n={{ cross_sell_products_count }} size={{ section.settings.cross_sell_products.size }} h={% for p in section.settings.cross_sell_products %}{{ p.handle }}/{{ p.available }} {% endfor %} -->
     {%- if cross_sell_products_count > 0 -%}
       <div class="cart-drawer__complementary-products complementary-products">
         {%- assign carousel_id = 'complementary-products-carousel-' | append: section.id -%}
