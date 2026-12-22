@@ -2967,24 +2967,6 @@ var ProductGallery = class extends HTMLElement {
   get filteredIndexes() {
     return JSON.parse(this.getAttribute("filtered-indexes")).map((index) => parseInt(index) - 1);
   }
-  set filteredIndexes(indexes) {
-    this.carousel.filter(indexes);
-    this.setAttribute("filtered-indexes", JSON.stringify(indexes.map((index) => index + 1)));
-  }
-  /**
-   * Riviera: for products tagged "DOUBLE" the first media is hidden, and revealed only when the customer picks a variant
-   * linked to it. Returns true if the media has just been revealed.
-   */
-  toggleDoubleMedia(variant) {
-    const wasRevealed = this.hasAttribute("double-media-revealed"), shouldReveal = this.hasAttribute("double-media") && variant["featured_media"]?.["position"] === 1;
-    if (!this.hasAttribute("double-media") || wasRevealed === shouldReveal) {
-      return false;
-    }
-    this.toggleAttribute("double-media-revealed", shouldReveal);
-    const otherIndexes = this.filteredIndexes.filter((index) => index !== 0);
-    this.filteredIndexes = shouldReveal ? otherIndexes : [0, ...otherIndexes];
-    return shouldReveal;
-  }
   /**
    * Open the lightbox at the given index (by default, it opens the selected image)
    */
@@ -3072,7 +3054,8 @@ onSectionRerender_fn = function(event) {
     return;
   }
   if (galleryMarkup.filteredIndex !== this.filteredIndexes) {
-    this.filteredIndexes = galleryMarkup.filteredIndexes.filter((index) => index !== 0 || !this.hasAttribute("double-media-revealed"));
+    this.carousel.filter(galleryMarkup.filteredIndexes);
+    this.setAttribute("filtered-indexes", galleryMarkup.getAttribute("filtered-indexes"));
   }
 };
 /**
@@ -3082,8 +3065,7 @@ onVariantChange_fn = function(event) {
   if (!event.detail.variant) {
     return;
   }
-  const doubleMediaRevealed = this.toggleDoubleMedia(event.detail.variant);
-  if (event.detail.variant["featured_media"] && (doubleMediaRevealed || event.detail.previousVariant?.["featured_media"]?.["id"] !== event.detail.variant["featured_media"]["id"])) {
+  if (event.detail.variant["featured_media"] && event.detail.previousVariant?.["featured_media"]?.["id"] !== event.detail.variant["featured_media"]["id"]) {
     const position = event.detail.variant["featured_media"]["position"] - 1, filteredIndexBelowPosition = this.filteredIndexes.filter((filteredIndex) => filteredIndex < position);
     if (this.carousel.isScrollable) {
       this.carousel.select(position - filteredIndexBelowPosition.length, { instant: true });
