@@ -1,0 +1,7 @@
+{%- assign p = all_products['riviera-test-bali-bikini-nature-power'] -%}
+<div data-k="product-card">{%- render 'product-card', product: p -%}</div>
+<div data-k="horizontal">{%- render 'product-card-horizontal', product: p, show_quick_buy: true -%}</div>
+<div data-k="predictive">{%- render 'predictive-search-result-item', type: 'product', product: p -%}</div>
+{% schema %}
+{"name":"Riviera test cards","settings":[]}
+{% endschema %}
