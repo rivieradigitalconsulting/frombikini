@@ -54,7 +54,16 @@ Supported variables
 
       <x-drawer id="{{ drawer_id }}" class="drawer color-scheme color-scheme--dialog">
         <div class="h-stack gap-4" slot="header">
-          {%- assign image = product_variant.featured_media | default: product_variant.product.featured_media -%}
+          {%- liquid
+            assign image = product_variant.featured_media | default: product_variant.product.featured_media
+
+            # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
+            assign pickup_product_tags = product_variant.product.tags | join: ',' | downcase | split: ','
+
+            if pickup_product_tags contains 'double' and product_variant.product.media.size > 1
+              assign image = product_variant.product.media[1]
+            endif
+          -%}
           {{- image | image_url: width: image.width | image_tag: loading: 'lazy', sizes: '48px', widths: '48,96,144', class: 'constrained-image', style: '--image-max-width: 48px' -}}
 
           <div class="v-stack">
