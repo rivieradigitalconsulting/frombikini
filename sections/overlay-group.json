@@ -25,7 +25,9 @@
         "show_checkout_button": true,
         "show_price_in_checkout_button": true,
         "cross_sell_products": [
-          "riviera-test-bali-bikini-nature-power"
+          "bahamas-onepiece-nero",
+          "bahia-crochet-white",
+          "bahia-onepiece-embossed"
         ],
         "cross_sell_title": "Complete with",
         "cross_sell_stack_products": true
