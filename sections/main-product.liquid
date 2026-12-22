@@ -119,7 +119,7 @@
               # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
               assign product_tags = product.tags | join: ',' | downcase | split: ','
 
-              if product_tags contains 'double' and product.media.size > 1 and default_media == product.media[0]
+              if product_tags contains 'double' and product.media.size > 1
                 assign default_media = product.media[1]
               endif
             -%}

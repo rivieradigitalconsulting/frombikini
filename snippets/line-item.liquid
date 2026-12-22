@@ -18,10 +18,10 @@ Supported variables
     assign line_item_image = line_item.image
 
     # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
-    # (unless the variant in the cart has its own image)
+    # (even when the variant in the cart has its own image)
     assign line_item_tags = line_item.product.tags | join: ',' | downcase | split: ','
 
-    if line_item_tags contains 'double' and line_item.product.media.size > 1 and line_item.variant.featured_media == blank
+    if line_item_tags contains 'double' and line_item.product.media.size > 1
       assign line_item_image = line_item.product.media[1]
     endif
   -%}
