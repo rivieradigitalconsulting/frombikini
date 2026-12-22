@@ -113,7 +113,14 @@
       <div class="product-sticky-bar__info sm-max:hidden">
         <div class="h-stack gap-6">
           {%- if product.media.size > 0 -%}
-            {%- assign default_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}
+            {%- liquid
+              assign default_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+
+              # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+              if product.tags contains 'DOUBLE' and product.media.size > 1 and default_media == product.media[0]
+                assign default_media = product.media[1]
+              endif
+            -%}
             {{- default_media | image_url: width: default_media.width | image_tag: loading: 'lazy', sizes: '60px', widths: '60,120,180' -}}
           {%- endif -%}
 

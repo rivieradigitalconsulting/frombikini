@@ -14,9 +14,18 @@ Supported variables
 {%- endcomment -%}
 
 <div class="horizontal-product-card">
-  {%- if product.featured_media -%}
+  {%- liquid
+    # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+    assign main_media = product.featured_media
+
+    if product.tags contains 'DOUBLE' and product.media.size > 1
+      assign main_media = product.media[1]
+    endif
+  -%}
+
+  {%- if main_media -%}
     <a href="{{ product.url }}" class="horizontal-product-card__figure" data-instant>
-      {{- product.featured_media | image_url: width: product.featured_media.width | image_tag: loading: 'lazy', sizes: '100px', widths: '100,150,200,250,300', class: 'horizontal-product-card__image' -}}
+      {{- main_media | image_url: width: main_media.width | image_tag: loading: 'lazy', sizes: '100px', widths: '100,150,200,250,300', class: 'horizontal-product-card__image' -}}
     </a>
   {%- endif -%}
 

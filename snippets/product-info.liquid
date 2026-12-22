@@ -272,7 +272,14 @@ Supported variables
                             render 'option-value', type: 'swatch', url: product_variation.url, label: label, selected: selected
 
                           when 'variant_image'
-                            render 'option-value', type: 'thumbnail', url: product_variation.url, label: label, image: product_variation.featured_media, selected: selected
+                            assign variation_media = product_variation.featured_media
+
+                            # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+                            if product_variation.tags contains 'DOUBLE' and product_variation.media.size > 1
+                              assign variation_media = product_variation.media[1]
+                            endif
+
+                            render 'option-value', type: 'thumbnail', url: product_variation.url, label: label, image: variation_media, selected: selected
 
                           when 'block'
                             render 'option-value', type: 'block', url: product_variation.url, label: label, selected: selected

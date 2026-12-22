@@ -129,6 +129,11 @@ Thumbnail specific parameters:
           assign variant_media = variant_media | default: variant.product.featured_media
         endif
 
+        # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+        if variant.product.tags contains 'DOUBLE' and variant.product.media.size > 1 and variant_media == variant.product.media[0]
+          assign variant_media = variant.product.media[1]
+        endif
+
         if variant_media
           assign secondary_variant_media = variant.product.media[variant_media.position] | default: variant.product.media[1]
         endif
@@ -145,7 +150,14 @@ Thumbnail specific parameters:
 
 {%- case type -%}
   {%- when 'thumbnail' -%}
-    {%- assign image = image | default: variant.featured_media | default: variant.product.featured_media -%}
+    {%- liquid
+      assign image = image | default: variant.featured_media | default: variant.product.featured_media
+
+      # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+      if variant.product.tags contains 'DOUBLE' and variant.product.media.size > 1 and image == variant.product.media[0]
+        assign image = variant.product.media[1]
+      endif
+    -%}
 
     {%- if image != blank -%}
       <{{ option_value_tag }} class="thumbnail-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }}>

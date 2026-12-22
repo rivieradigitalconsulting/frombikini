@@ -14,8 +14,21 @@ Supported variables
 {%- endcomment -%}
 
 <line-item class="line-item">
-  {%- if line_item.image != blank -%}
-    {{- line_item.image | image_url: width: line_item.image.width | image_tag: loading: 'lazy', sizes: '(max-width: 699px) 70px, 120px', widths: '70,120,140,210,240,360', class: 'line-item__media' -}}
+  {%- liquid
+    # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+    assign line_item_image = line_item.image
+
+    if line_item.product.tags contains 'DOUBLE' and line_item.product.media.size > 1
+      assign line_item_media = line_item.variant.featured_media | default: line_item.product.featured_media
+
+      if line_item_media == line_item.product.media[0]
+        assign line_item_image = line_item.product.media[1]
+      endif
+    endif
+  -%}
+
+  {%- if line_item_image != blank -%}
+    {{- line_item_image | image_url: width: line_item_image.width | image_tag: loading: 'lazy', sizes: '(max-width: 699px) 70px, 120px', widths: '70,120,140,210,240,360', class: 'line-item__media' -}}
   {%- endif -%}
 
   <div class="line-item-info">
