@@ -15,15 +15,14 @@ Supported variables
 
 <line-item class="line-item">
   {%- liquid
-    # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
     assign line_item_image = line_item.image
 
-    if line_item.product.tags contains 'DOUBLE' and line_item.product.media.size > 1
-      assign line_item_media = line_item.variant.featured_media | default: line_item.product.featured_media
+    # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
+    # (unless the variant in the cart has its own image)
+    assign line_item_tags = line_item.product.tags | join: ',' | downcase | split: ','
 
-      if line_item_media == line_item.product.media[0]
-        assign line_item_image = line_item.product.media[1]
-      endif
+    if line_item_tags contains 'double' and line_item.product.media.size > 1 and line_item.variant.featured_media == blank
+      assign line_item_image = line_item.product.media[1]
     endif
   -%}
 

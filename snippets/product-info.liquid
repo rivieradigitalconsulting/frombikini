@@ -274,8 +274,10 @@ Supported variables
                           when 'variant_image'
                             assign variation_media = product_variation.featured_media
 
-                            # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
-                            if product_variation.tags contains 'DOUBLE' and product_variation.media.size > 1
+                            # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
+                            assign variation_tags = product_variation.tags | join: ',' | downcase | split: ','
+
+                            if variation_tags contains 'double' and product_variation.media.size > 1
                               assign variation_media = product_variation.media[1]
                             endif
 

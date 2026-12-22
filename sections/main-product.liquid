@@ -116,9 +116,14 @@
             {%- liquid
               assign default_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
 
-              # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
-              if product.tags contains 'DOUBLE' and product.media.size > 1 and default_media == product.media[0]
-                assign default_media = product.media[1]
+              # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
+              # until a variant is explicitly selected
+              assign product_tags = product.tags | join: ',' | downcase | split: ','
+
+              if product_tags contains 'double' and product.media.size > 1 and default_media == product.media[0]
+                if product.selected_variant == nil or product.selected_variant.featured_media == blank
+                  assign default_media = product.media[1]
+                endif
               endif
             -%}
             {{- default_media | image_url: width: default_media.width | image_tag: loading: 'lazy', sizes: '60px', widths: '60,120,180' -}}

@@ -66,17 +66,8 @@ used in B2B context.
                     <td colspan="4">
                       <div class="h-stack">
                         <div class="h-stack gap-5">
-                          {%- liquid
-                            assign product_media = product.featured_media
-
-                            # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
-                            if product.tags contains 'DOUBLE' and product.media.size > 1
-                              assign product_media = product.media[1]
-                            endif
-                          -%}
-
-                          {%- if section.settings.show_image and product_media != blank -%}
-                            {{- product_media | image_url: width: product_media.width | image_tag: loading: 'lazy', sizes: '(max-width: 740px) 40px, 68px', widths: '40,68,80,120,136,204', class: 'constrained-image shrink-0', style: '--image-mobile-max-width: 40px; --image-max-width: 68px' -}}
+                          {%- if section.settings.show_image and product.featured_media != blank -%}
+                            {{- product.featured_media | image_url: width: product.featured_media.width | image_tag: loading: 'lazy', sizes: '(max-width: 740px) 40px, 68px', widths: '40,68,80,120,136,204', class: 'constrained-image shrink-0', style: '--image-mobile-max-width: 40px; --image-max-width: 68px' -}}
                           {%- endif -%}
                           
                           <a href="{{ product.url }}" class="h6">{{ product.title }}</a>
@@ -94,11 +85,6 @@ used in B2B context.
                       <div class="h-stack gap-5">
                         {%- liquid
                           assign image_to_use = variant.featured_media | default: product.featured_media
-
-                          # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
-                          if product.tags contains 'DOUBLE' and product.media.size > 1 and image_to_use == product.media[0]
-                            assign image_to_use = product.media[1]
-                          endif
 
                           if section.settings.show_image and image_to_use != blank
                             if product.variants.size > 1

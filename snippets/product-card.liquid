@@ -88,10 +88,12 @@ Supported variables
             assign main_media_loading_strategy = 'lazy'
           endif
 
-          # Riviera: products tagged "DOUBLE" never show their first media (reserved for the Meta feed)
+          # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
           assign main_media = product.featured_media
 
-          if product.tags contains 'DOUBLE' and product.media.size > 1
+          assign product_tags = product.tags | join: ',' | downcase | split: ','
+
+          if product_tags contains 'double' and product.media.size > 1
             assign main_media = product.media[1]
           endif
         -%}

@@ -100,9 +100,14 @@ only way to do it on Shopify right now.
     endfor
   endif
 
-  # Riviera: products tagged "DOUBLE" keep a still life as first media for the Meta feed only. On the storefront the first
-  # media is always filtered out, and the gallery always opens on the second one.
-  if product.tags contains 'DOUBLE' and product.media.size > 1
+  # Riviera: products tagged "DOUBLE" (in any case) keep a still life as first media for the Meta feed. The gallery opens on
+  # the second media with the first one hidden. The first one is only revealed (see ProductGallery in theme.js) when the
+  # customer picks a variant linked to it.
+  assign product_tags = product.tags | join: ',' | downcase | split: ','
+  assign is_double = false
+
+  if product_tags contains 'double' and product.media.size > 1
+    assign is_double = true
     assign default_media = product.media[1]
 
     unless filtered_indexes contains product.media[0].position
@@ -112,7 +117,7 @@ only way to do it on Shopify right now.
   endif
 %}
 
-<product-gallery class="product-gallery" form="{{ product_form_id }}" filtered-indexes="{{ filtered_indexes | json }}" {% if enable_media_autoplay %}autoplay-media{% endif %} {% if enable_image_zoom %}allow-zoom="{{ max_image_zoom_level }}"{% endif %}>
+<product-gallery class="product-gallery" form="{{ product_form_id }}" filtered-indexes="{{ filtered_indexes | json }}" {% if is_double %}double-media{% endif %} {% if enable_media_autoplay %}autoplay-media{% endif %} {% if enable_image_zoom %}allow-zoom="{{ max_image_zoom_level }}"{% endif %}>
   {%- if enable_image_zoom -%}
     <open-lightbox-button class="contents">
       <button class="product-gallery__zoom-button circle-button circle-button--sm md:hidden">
