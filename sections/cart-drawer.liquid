@@ -52,7 +52,7 @@
               assign products_in_cart = cart.items | where: 'product_id', product.id
 
               if products_in_cart.size == 0 and product.available
-                render 'product-card-horizontal', product: product, show_quick_buy: true
+                render 'product-card-horizontal', product: product, show_quick_buy: true, gallery_context: 'carousel'
               endif
             endfor
           endcapture
