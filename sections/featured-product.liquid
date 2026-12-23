@@ -456,7 +456,7 @@
           "max": 100,
           "step": 5,
           "unit": "%",
-          "default": 20
+          "default": 100
         },
         {
           "type": "range",
@@ -466,13 +466,20 @@
           "max": 100,
           "step": 5,
           "unit": "%",
-          "default": 20
+          "default": 25
         },
         {
           "type": "checkbox",
           "id": "show_unavailable_line",
           "label": "Sbarra sui non disponibili",
-          "default": true
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "unavailable_clickable",
+          "label": "Non disponibili cliccabili",
+          "info": "Acceso: si può scegliere un valore esaurito e iscriversi ad Avvisami quando disponibile.",
+          "default": false
         },
         {
           "type": "color",

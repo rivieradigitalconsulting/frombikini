@@ -3464,6 +3464,9 @@ getActiveOptionValues_fn = function() {
  * Get the option values for a given input
  */
 getOptionValuesFromOption_fn = function(input) {
+  if (input.dataset.optionValues) {
+    return input.dataset.optionValues.split(",");
+  }
   const optionValues = [input, ...Array.from(__privateGet(this, _form).elements).filter((item) => item.matches(`input[data-option-position]:not([name="${input.name}"]):checked`))].sort((a, b) => parseInt(a.getAttribute("data-option-position")) - parseInt(b.getAttribute("data-option-position"))).map((input2) => input2.value);
   return optionValues;
 };
@@ -3472,7 +3475,7 @@ onOptionChanged_fn = async function(event) {
     return;
   }
   this.selectCombination({
-    optionValues: __privateMethod(this, _VariantPicker_instances, getActiveOptionValues_fn).call(this),
+    optionValues: event.target.dataset.optionValues ? event.target.dataset.optionValues.split(",") : __privateMethod(this, _VariantPicker_instances, getActiveOptionValues_fn).call(this),
     productChange: event.target.hasAttribute("data-product-url")
   });
 };
@@ -3488,7 +3491,7 @@ onOptionPreload_fn = function(event, target) {
  */
 onIntersection_fn = function(entries) {
   const prerenderOptions = () => {
-    Array.from(__privateGet(this, _form).elements).filter((item) => item.matches("input[data-option-position]:not(:checked)")).forEach((input) => {
+    Array.from(__privateGet(this, _form).elements).filter((item) => item.matches("input[data-option-position]:not(:checked):not(:disabled)")).forEach((input) => {
       __privateMethod(this, _VariantPicker_instances, renderForCombination_fn).call(this, __privateMethod(this, _VariantPicker_instances, getOptionValuesFromOption_fn).call(this, input));
     });
   };

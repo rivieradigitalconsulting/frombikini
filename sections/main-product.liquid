@@ -581,7 +581,7 @@ quick buy information in a template, that will be extracted in JS, which ensures
           "max": 100,
           "step": 5,
           "unit": "%",
-          "default": 20
+          "default": 100
         },
         {
           "type": "range",
@@ -591,13 +591,20 @@ quick buy information in a template, that will be extracted in JS, which ensures
           "max": 100,
           "step": 5,
           "unit": "%",
-          "default": 20
+          "default": 25
         },
         {
           "type": "checkbox",
           "id": "show_unavailable_line",
           "label": "Sbarra sui non disponibili",
-          "default": true
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "unavailable_clickable",
+          "label": "Non disponibili cliccabili",
+          "info": "Acceso: si può scegliere un valore esaurito e iscriversi ad Avvisami quando disponibile.",
+          "default": false
         },
         {
           "type": "color",
@@ -703,6 +710,36 @@ quick buy information in a template, that will be extracted in JS, which ensures
           "step": 2,
           "unit": "px",
           "default": 20
+        },
+        {
+          "type": "header",
+          "content": "Guida Taglie"
+        },
+        {
+          "type": "checkbox",
+          "id": "size_guide_inline",
+          "label": "Sulla riga della taglia, a destra",
+          "info": "Sposta il link dell'app Kiwi. Se spento resta sopra la quantità.",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "size_guide_options",
+          "label": "Opzioni considerate taglia",
+          "info": "Parole separate da virgola. Il link va sulla prima opzione che ne contiene una.",
+          "default": "Taglia, Size, Top"
+        },
+        {
+          "type": "checkbox",
+          "id": "size_guide_icon",
+          "label": "Mostra il righello",
+          "default": true
+        },
+        {
+          "type": "number",
+          "id": "size_guide_size",
+          "label": "Dimensione testo (px)",
+          "info": "Vuoto: come oggi."
         }
       ]
     },

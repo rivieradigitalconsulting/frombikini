@@ -26,8 +26,19 @@ Supported variables
   assign variant_image_options = variant_image_options | replace: ', ', ',' | downcase | split: ','
 
   assign value_style = block.settings.value_style | default: 'underline'
+  assign lock_unavailable = true
+  if block.settings.unavailable_clickable
+    assign lock_unavailable = false
+  endif
   assign show_icons = block.settings.show_icons
   assign show_selected_name = block.settings.show_selected_name
+
+  # The size guide link of the Kiwi app is moved next to the first option whose name contains one of these words
+  assign size_guide_words = block.settings.size_guide_options | downcase | replace: ', ', ',' | split: ','
+  assign size_guide_placed = true
+  if context == 'main_product' and block.settings.size_guide_inline
+    assign size_guide_placed = false
+  endif
 
   if context == 'main_product'
     assign is_main_product = true
@@ -37,8 +48,8 @@ Supported variables
 {%- unless product.has_only_default_variant -%}
   {%- capture picker_style -%}
     {%- if value_style == 'underline' -%}
-      --value-opacity: {{ block.settings.available_opacity | default: 20 | divided_by: 100.0 }};
-      --value-disabled-opacity: {{ block.settings.unavailable_opacity | default: 20 | divided_by: 100.0 }};
+      --value-opacity: {{ block.settings.available_opacity | default: 100 | divided_by: 100.0 }};
+      --value-disabled-opacity: {{ block.settings.unavailable_opacity | default: 25 | divided_by: 100.0 }};
       --value-line-width: {{ block.settings.line_width | default: 22 }}px;
       --value-line-thickness: {{ block.settings.line_thickness | default: 2 }}px;
       --value-line-spacing: {{ block.settings.line_spacing | default: 8 }}px;
@@ -48,11 +59,12 @@ Supported variables
     {%- endif -%}
     --value-icon-width: {{ block.settings.icon_width | default: 46 }}px;
     --value-icon-height: {{ block.settings.icon_height | default: 30 }}px;
+    {% if block.settings.size_guide_size != blank %}--size-guide-size: {{ block.settings.size_guide_size }}px;{% endif %}
     {% if block.settings.value_size_mobile != blank %}--value-size-mobile: {{ block.settings.value_size_mobile }}px;{% endif %}
     {% if block.settings.value_size_desktop != blank %}--value-size-desktop: {{ block.settings.value_size_desktop }}px;{% endif %}
   {%- endcapture -%}
 
-  <variant-picker class="variant-picker {% if value_style == 'underline' %}variant-picker--underline{% endif %} {% if block.settings.show_unavailable_line == false %}variant-picker--no-strike{% endif %} v-stack gap-4" style="{{ picker_style | strip_newlines | strip }}" section-id="{{ section.id }}" form-id="{{ form_id }}" context="{{ context }}" handle="{{ product.handle }}" {% if context == 'main_product' %}update-url{% endif %}>
+  <variant-picker class="variant-picker {% if value_style == 'underline' %}variant-picker--underline{% endif %} {% if block.settings.show_unavailable_line != true %}variant-picker--no-strike{% endif %} v-stack gap-4" style="{{ picker_style | strip_newlines | strip }}" section-id="{{ section.id }}" form-id="{{ form_id }}" context="{{ context }}" handle="{{ product.handle }}" {% if context == 'main_product' %}update-url{% endif %}>
     {%- comment -%}
     The variant data is outputted as a JSON, which allows the theme to emit an event with the data when the variant changes. This must not be removed.
     {%- endcomment -%}
@@ -114,6 +126,16 @@ Supported variables
               <strong>{{ option.selected_value }}</strong>
             {%- endif -%}
           </div>
+
+          {%- if size_guide_placed == false -%}
+            {%- for size_guide_word in size_guide_words -%}
+              {%- if size_guide_word != blank and option_downcase contains size_guide_word -%}
+                {%- assign size_guide_placed = true -%}
+                <size-guide-slot class="size-guide-slot {% if block.settings.size_guide_icon == false %}size-guide-slot--no-icon{% endif %}"></size-guide-slot>
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
 
           {%- if size_chart_page != blank and size_label_list contains option_downcase -%}
             {%- capture id -%}size-chart-{{ option.position }}-{{ form_id }}{%- endcapture -%}
@@ -202,11 +224,59 @@ Supported variables
               assign name = form_id | append: '-option' | append: option.position
 
               for option_value in option.values
+                # Riviera: a value is available when at least one purchasable variant has it together with the values selected in
+                # the options above. The options below adapt: "option_values" is the combination to select on click, which keeps
+                # the current values when possible. This way every purchasable variant can always be reached.
+                assign value_unavailable = true
+                assign best_score = -1
+                assign target_variant = nil
+
+                for variant in product.variants
+                  unless variant.available
+                    continue
+                  endunless
+
+                  assign is_match = true
+                  assign score = 0
+                  for picker_option in product.options_with_values
+                    assign variant_value = variant.options[forloop.index0]
+                    if picker_option.position < option.position and variant_value != picker_option.selected_value
+                      assign is_match = false
+                      break
+                    elsif picker_option.position == option.position and variant_value != option_value.name
+                      assign is_match = false
+                      break
+                    elsif picker_option.position > option.position and variant_value == picker_option.selected_value
+                      assign score = score | plus: 1
+                    endif
+                  endfor
+
+                  if is_match and score > best_score
+                    assign best_score = score
+                    assign target_variant = variant
+                    assign value_unavailable = false
+                  endif
+                endfor
+
+                assign target_values = ''
+                if target_variant != nil
+                  for picker_option in product.options_with_values
+                    assign target_value = target_variant.options[forloop.index0]
+                    for picker_value in picker_option.values
+                      if picker_value.name == target_value
+                        assign target_values = target_values | append: ',' | append: picker_value.id
+                        break
+                      endif
+                    endfor
+                  endfor
+                  assign target_values = target_values | remove_first: ','
+                endif
+
                 case resolved_option_selector_style
                   when 'variant_image'
-                    render 'option-value', type: 'thumbnail', form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
+                    render 'option-value', is_unavailable: value_unavailable, lock_unavailable: lock_unavailable, option_values: target_values, type: 'thumbnail', form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                   when 'swatch'
-                    render 'option-value', type: 'swatch', form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
+                    render 'option-value', is_unavailable: value_unavailable, lock_unavailable: lock_unavailable, option_values: target_values, type: 'swatch', form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                   when 'block'
                     assign value_icon = nil
 
@@ -223,9 +293,9 @@ Supported variables
                       endfor
                     endif
 
-                    render 'option-value', type: 'block', icon: value_icon, form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
+                    render 'option-value', is_unavailable: value_unavailable, lock_unavailable: lock_unavailable, option_values: target_values, type: 'block', icon: value_icon, form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                   when 'block_swatch'
-                    render 'option-value', type: 'block', form: form_id, option_value: option_value, param_name: name, option_position: option.position, show_swatch: true, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
+                    render 'option-value', is_unavailable: value_unavailable, lock_unavailable: lock_unavailable, option_values: target_values, type: 'block', form: form_id, option_value: option_value, param_name: name, option_position: option.position, show_swatch: true, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                 endcase
               endfor
             %}

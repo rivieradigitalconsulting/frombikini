@@ -30,6 +30,9 @@ Supported variables
 Block specific parameters
 
 * show_swatch: if set to true, show the colors as a small tile.
+* is_unavailable: overrides the availability of the option value. [OPTIONAL]
+* lock_unavailable: if true, an unavailable value stays visible but cannot be selected. [OPTIONAL]
+* option_values: comma separated IDs of the option values to select when this value is chosen. [OPTIONAL]
 * icon: an image shown in place of the label. The label stays available to screen readers and as a tooltip. [OPTIONAL]
 
 Color swatch specific parameters:
@@ -58,6 +61,16 @@ Thumbnail specific parameters:
 
     if option_value.available == false
       assign disabled = true
+    endif
+
+    # The variant picker passes its own availability, computed from the options above only
+    if is_unavailable != nil and option_value.product_url == blank
+      assign disabled = is_unavailable
+    endif
+
+    assign locked = false
+    if disabled and lock_unavailable and selected == false and url == blank
+      assign locked = true
     endif
   elsif filter_value
     assign label = label | default: filter_value.label
@@ -139,7 +152,7 @@ Thumbnail specific parameters:
     {%- endif -%}
   {%- endcapture -%}
 
-  <input class="sr-only" type="{% if allow_multiple %}checkbox{% else %}radio{% endif %}" name="{{ param_name }}" id="{{ id | escape }}" value="{{ value | escape }}" {% if form %}form="{{ form }}"{% endif %} {% if selected %}checked="checked"{% endif %} {% if hide_if_disabled and disabled and selected == false %}disabled{% endif %} {% if option_value and option_value.product_url %}data-product-url="{{ option_value.product_url | escape }}"{% endif %} {% if option_position %}data-option-position="{{ option_position }}"{% endif %} {{ variant_attributes }}>
+  <input class="sr-only" type="{% if allow_multiple %}checkbox{% else %}radio{% endif %}" name="{{ param_name }}" id="{{ id | escape }}" value="{{ value | escape }}" {% if form %}form="{{ form }}"{% endif %} {% if selected %}checked="checked"{% endif %} {% if hide_if_disabled and disabled and selected == false or locked %}disabled{% endif %} {% if option_values != blank %}data-option-values="{{ option_values }}"{% endif %} {% if option_value and option_value.product_url %}data-product-url="{{ option_value.product_url | escape }}"{% endif %} {% if option_position %}data-option-position="{{ option_position }}"{% endif %} {{ variant_attributes }}>
 {%- elsif option_value and option_value.selected -%}
   <input class="sr-only" type="radio" name="{{ param_name }}" id="{{ id | escape }}" value="{{ value | escape }}" data-option-position="{{ option_position }}" {% if form %}form="{{ form }}"{% endif %} checked="checked">
 {%- endif -%}
@@ -149,12 +162,12 @@ Thumbnail specific parameters:
     {%- assign image = image | default: variant.featured_media | default: variant.product.featured_media -%}
 
     {%- if image != blank -%}
-      <{{ option_value_tag }} class="thumbnail-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }}>
+      <{{ option_value_tag }} class="thumbnail-swatch {% if disabled %}is-disabled{% endif %} {% if locked and hide_if_disabled != true %}is-locked{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }}>
         <span class="sr-only">{{ label | default: value }}</span>
         {{- image | image_url: width: image.width | image_tag: sizes: '(max-width: 699px) 48px, 68px', widths: '48,68,96,136', class: 'object-contain' -}}
       </{{ option_value_tag }}>
     {%- else -%}
-      <{{ option_value_tag }} class="block-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }}>
+      <{{ option_value_tag }} class="block-swatch {% if disabled %}is-disabled{% endif %} {% if locked and hide_if_disabled != true %}is-locked{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }}>
         {{ label | default: value }}
       </{{ option_value_tag }}>
     {%- endif -%}
@@ -162,7 +175,7 @@ Thumbnail specific parameters:
   {%- when 'block' -%}
     {%- assign white_label = 'general.label.white' | t | downcase -%}
 
-    <{{ option_value_tag }} class="block-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }} {% if icon != blank %}title="{{ label | default: value | escape }}"{% endif %}>
+    <{{ option_value_tag }} class="block-swatch {% if disabled %}is-disabled{% endif %} {% if locked and hide_if_disabled != true %}is-locked{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }} {% if icon != blank %}title="{{ label | default: value | escape }}"{% endif %}>
       {%- if show_swatch -%}
         <span class="block-swatch__color {% if settings.round_color_swatches %}rounded-full{% endif %} {% if white_label == downcase_label %}border{% endif %}" style="{{ swatch_style }}"></span>
       {%- endif -%}
@@ -178,7 +191,7 @@ Thumbnail specific parameters:
   {%- when 'swatch' -%}
     {%- assign white_label = 'general.label.white' | t | downcase -%}
 
-    <{{ option_value_tag }} class="color-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %} {% if settings.round_color_swatches %}rounded-full{% endif %} {% if white_label == downcase_label %}border{% endif %}" {{ attributes }} {% if show_tooltip %}data-tooltip="{{ label | default: value | escape }}"{% endif %} style="{{ swatch_style }}">
+    <{{ option_value_tag }} class="color-swatch {% if disabled %}is-disabled{% endif %} {% if locked and hide_if_disabled != true %}is-locked{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %} {% if settings.round_color_swatches %}rounded-full{% endif %} {% if white_label == downcase_label %}border{% endif %}" {{ attributes }} {% if show_tooltip %}data-tooltip="{{ label | default: value | escape }}"{% endif %} style="{{ swatch_style }}">
       <span class="sr-only">{{ label | default: value }}</span>
     </{{ option_value_tag }}>
 
