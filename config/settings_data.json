@@ -9,6 +9,8 @@
  */
 {
   "current": {
+    "swipe_gallery_max": 4,
+    "swipe_gallery_carousel_max": 4,
     "cusotm_riviera_tile": true,
     "cusotm_riviera_tile_price_size": 14,
     "cusotm_riviera_tile_title_size": 17,
