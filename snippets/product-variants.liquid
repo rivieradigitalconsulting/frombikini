@@ -2,7 +2,7 @@
 Swatches that link products together. The same snippet serves two kinds of colour, chosen with "color_source":
 
 * "product" (default): the colour of the product, from pdp.filter_color (Filter Color metaobject)
-* "braids": the colour of the braids, from pdp.colore_treccia (Braids Color metaobject). Nothing is rendered when the
+* "braids": the colour of the braids, from pdp.braids_color (Braids Color metaobject). Nothing is rendered when the
   current product has no braid colour.
 
 Optional: title_label (replaces the default title), swatch_shape ("round" or "square"), selected_color, selected_width, selected_offset.
@@ -22,7 +22,7 @@ Optional: title_label (replaces the default title), swatch_shape ("round" or "sq
   endif
 
   if is_braids
-    assign current_color = current_product.metafields.pdp.colore_treccia
+    assign current_color = current_product.metafields.pdp.braids_color
     assign current_color_title = current_color.value.braids_color_title
     if current_color.value == blank
       assign show_block = false
@@ -147,7 +147,7 @@ Optional: title_label (replaces the default title), swatch_shape ("round" or "sq
             assign is_selected = true
           endif
           if is_braids
-            assign swatch_color = color_variant.metafields.pdp.colore_treccia
+            assign swatch_color = color_variant.metafields.pdp.braids_color
             assign swatch_image = swatch_color.value.braids_color_image
             assign swatch_hex = swatch_color.value.braids_color_hex
           else
