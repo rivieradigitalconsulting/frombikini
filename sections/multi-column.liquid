@@ -32,7 +32,21 @@
         {%- render 'section-header', subheading: section.settings.subheading, heading: section.settings.title, content: section.settings.content, text_alignment: section.settings.content_alignment -%}
 
         <multi-column class="multi-column {% unless section.settings.stack_on_mobile %}scroll-area snap-x bleed md:unbleed{% endunless %}">
+          {%- assign visible_index = 0 -%}
+
           {%- for block in section.blocks -%}
+            {%- liquid
+              # Hide the card when the field it depends on is empty for this product
+              if block.settings.show_only_if_filled
+                assign visibility_value = block.settings.visibility_field | strip_html | strip
+                if visibility_value == blank
+                  continue
+                endif
+              endif
+
+              assign visible_index = visible_index | plus: 1
+            -%}
+
             <div class="multi-column__item {% if section.settings.overlap_image and block.settings.title != blank %}multi-column__item--overlap{% endif %} snap-center group" {{ block.shopify_attributes }}>
               {%- capture sizes_attribute -%}
                 (max-width: 699px) 53vw, (max-width: 999px) 38vw, calc((100vw - 3rem * 2) / {{ section.settings.columns_per_row }})
@@ -43,7 +57,7 @@
                   if block.type == 'image_with_text' and block.settings.image != blank
                     assign loading_strategy = nil
 
-                    if forloop.index > 2 or section.location == 'footer'
+                    if visible_index > 2 or section.location == 'footer'
                       assign loading_strategy = 'lazy'
                     endif
 
@@ -284,6 +298,23 @@
           "type": "text",
           "id": "link_text",
           "label": "t:global.text.link_text"
+        },
+        {
+          "type": "header",
+          "content": "Visibilità"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_only_if_filled",
+          "label": "Appare solo se è valorizzato",
+          "info": "Se il campo qui sotto è vuoto per il prodotto, la card non compare.",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "visibility_field",
+          "label": "Campo da controllare",
+          "info": "Collega il metafield con l'icona dell'origine dinamica, per esempio il titolo di FB color."
         }
       ]
     },
@@ -368,6 +399,23 @@
           "type": "text",
           "id": "link_text",
           "label": "t:global.text.link_text"
+        },
+        {
+          "type": "header",
+          "content": "Visibilità"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_only_if_filled",
+          "label": "Appare solo se è valorizzato",
+          "info": "Se il campo qui sotto è vuoto per il prodotto, la card non compare.",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "visibility_field",
+          "label": "Campo da controllare",
+          "info": "Collega il metafield con l'icona dell'origine dinamica, per esempio il titolo di FB color."
         }
       ]
     }

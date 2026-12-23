@@ -1478,6 +1478,23 @@ quick buy information in a template, that will be extracted in JS, which ensures
           "id": "text",
           "label": "t:global.text.content",
           "default": "<p>Share some content to your customers about your products.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Visibilità"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_only_if_filled",
+          "label": "Appare solo se è valorizzato",
+          "info": "Se il campo qui sotto è vuoto per il prodotto, il testo non compare.",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "visibility_field",
+          "label": "Campo da controllare",
+          "info": "Collega il metafield con l'icona dell'origine dinamica, per esempio il titolo di FB color."
         }
       ]
     },

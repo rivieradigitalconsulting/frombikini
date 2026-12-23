@@ -57,6 +57,14 @@ Supported variables
           continue
         endif
 
+        # Hide the block when the field it depends on is empty for this product
+        if block.type == 'text' and block.settings.show_only_if_filled
+          assign visibility_value = block.settings.visibility_field | strip_html | strip
+          if visibility_value == blank
+            continue
+          endif
+        endif
+
         comment
         You can use your own condition to create smart grouping. When two or more blocks match the condition, they are
         automatically grouped by a div that will take the desired class. This can even work for more than 2 elements

@@ -32,7 +32,9 @@
         "text_3E8biP": {
           "type": "text",
           "settings": {
-            "text": "<p><strong>{{ product.metafields.pdp.fb_color.value.fb_color_title.value }}</strong><strong>: </strong>{{ product.metafields.pdp.fb_color.value.fb_color_description.value }}</p>"
+            "text": "<p><strong>{{ product.metafields.pdp.fb_color.value.fb_color_title.value }}</strong><strong>: </strong>{{ product.metafields.pdp.fb_color.value.fb_color_description.value }}</p>",
+            "show_only_if_filled": true,
+            "visibility_field": "{{ product.metafields.pdp.fb_color.value.fb_color_title.value }}"
           }
         },
         "color_variants_zF7YYB": {
@@ -423,7 +425,22 @@
             "heading_tag": "h4",
             "content": "<p>I colori sono il punto di partenza della nostra identità: tonalità ispirate alla natura nate per definire il tuo stile e valorizzare le tue forme.<br/>In From Bikini, crediamo che ogni colore risvegli una vibrazione diversa in ognuno di noi e sprigioni un’energia unica e speciale. Non è mai un caso ciò da cui sei attratta: ascolta la tua anima e indossa il colore che ti fa sentire più te stessa.</p>",
             "link_url": "shopify://pages/colors-energy-1",
-            "link_text": "Scopri di più"
+            "link_text": "Scopri di più",
+            "show_only_if_filled": true,
+            "visibility_field": "{{ product.metafields.pdp.fb_color.value.fb_color_title.value }}"
+          }
+        },
+        "image_with_text_fbFabric": {
+          "type": "image_with_text",
+          "settings": {
+            "image": "{{ product.metafields.custom.fb_fabric.value.fb_fabric_image.value }}",
+            "title": "{{ product.metafields.custom.fb_fabric.value.fb_fabric_title.value }}",
+            "heading_tag": "h4",
+            "content": "{{ product.metafields.custom.fb_fabric.value.fb_fabric_description | metafield_tag }}",
+            "link_url": "",
+            "link_text": "",
+            "show_only_if_filled": true,
+            "visibility_field": "{{ product.metafields.custom.fb_fabric.value.fb_fabric_title.value }}"
           }
         },
         "image_with_text_hTbQVA": {
@@ -454,6 +471,7 @@
       },
       "block_order": [
         "image_with_text_G8wMhM",
+        "image_with_text_fbFabric",
         "image_with_text_hTbQVA",
         "video_with_text_8Lewf9"
       ],
@@ -877,7 +895,7 @@
         "subheading": "",
         "title": "Entra nella Community di FromBikinigirls",
         "content": "<p>Scopri in anteprima le nostre promozioni speciali, le nuove collezioni e i prodotti esclusivi!</p>",
-        "button_text": "Iscritivi",
+        "button_text": "Iscriviti",
         "overlay_color": "#000000",
         "overlay_opacity": 35
       }
