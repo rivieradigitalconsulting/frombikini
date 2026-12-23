@@ -26,9 +26,9 @@ Supported variables
   assign variant_image_options = variant_image_options | replace: ', ', ',' | downcase | split: ','
 
   assign value_style = block.settings.value_style | default: 'underline'
-  assign lock_unavailable = true
-  if block.settings.unavailable_clickable
-    assign lock_unavailable = false
+  assign lock_sold_out = false
+  if block.settings.sold_out_clickable == false
+    assign lock_sold_out = true
   endif
   assign show_icons = block.settings.show_icons
   assign show_selected_name = block.settings.show_selected_name
@@ -225,19 +225,20 @@ Supported variables
 
               for option_value in option.values
                 # Riviera: a value is available when at least one purchasable variant has it together with the values selected in
-                # the options above. The options below adapt: "option_values" is the combination to select on click, which keeps
-                # the current values when possible. This way every purchasable variant can always be reached.
+                # the options above. The options below adapt: "option_values" is the combination to select on click: purchasable
+                # variants first, then the one keeping most of the current values. This way every variant can always be reached.
+                # Sold out values can still be selected (back in stock form), those without any variant are locked.
                 assign value_unavailable = true
+                assign lock_unavailable = true
                 assign best_score = -1
                 assign target_variant = nil
 
                 for variant in product.variants
-                  unless variant.available
-                    continue
-                  endunless
-
                   assign is_match = true
                   assign score = 0
+                  if variant.available
+                    assign score = 10
+                  endif
                   for picker_option in product.options_with_values
                     assign variant_value = variant.options[forloop.index0]
                     if picker_option.position < option.position and variant_value != picker_option.selected_value
@@ -254,7 +255,10 @@ Supported variables
                   if is_match and score > best_score
                     assign best_score = score
                     assign target_variant = variant
-                    assign value_unavailable = false
+                    assign lock_unavailable = lock_sold_out
+                    if variant.available
+                      assign value_unavailable = false
+                    endif
                   endif
                 endfor
 
