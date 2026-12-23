@@ -52,24 +52,6 @@ CSS
     {% comment %}On mobile, it's simple! No sidebar or whatever{% endcomment %}
     --collection-items-per-row-medium: 2;
     --collection-items-per-row-large: 1;
-
-    {% comment %}Riviera: swipe gallery on the cards{% endcomment %}
-    --card-gallery-line-size: {{ section.settings.swipe_gallery_line_size }}px;
-    --card-gallery-line-gap: {{ section.settings.swipe_gallery_line_gap }}px;
-    --card-gallery-line-distance: {{ section.settings.swipe_gallery_line_distance }}px;
-    --card-gallery-arrow-size: {{ section.settings.swipe_gallery_arrow_size }}px;
-
-    {%- if section.settings.swipe_gallery_line_color != blank and section.settings.swipe_gallery_line_color.alpha != 0 %}
-      --card-gallery-line-color: {{ section.settings.swipe_gallery_line_color.rgb }};
-    {%- endif -%}
-
-    {%- if section.settings.swipe_gallery_arrow_color != blank and section.settings.swipe_gallery_arrow_color.alpha != 0 %}
-      --card-gallery-arrow-color: {{ section.settings.swipe_gallery_arrow_color.rgb }};
-    {%- endif -%}
-
-    {%- if section.settings.swipe_gallery_arrow_background != blank and section.settings.swipe_gallery_arrow_background.alpha != 0 %}
-      --card-gallery-arrow-background: {{ section.settings.swipe_gallery_arrow_background.rgb }};
-    {%- endif %}
   }
 
   #shopify-section-{{ section.id }} .product-list {
@@ -242,7 +224,7 @@ LIQUID
 
                 <product-list id="product-list-{{ section.id }}" class="product-list" collection-mobile-layout="{{ products_mobile_grid_mode }}" collection-desktop-layout="{{ products_desktop_grid_mode }}">
                   {%- for product in collection.products -%}
-                    {%- render 'product-card', product: product, reveal: settings.stagger_products_apparition, position: forloop.index, hide_product_information: section.settings.hide_product_information, stacked: true, swipe_gallery: section.settings.swipe_gallery, swipe_gallery_hover: section.settings.swipe_gallery_hover, swipe_gallery_arrows: section.settings.swipe_gallery_arrows, swipe_gallery_line: section.settings.swipe_gallery_line, swipe_gallery_max: section.settings.swipe_gallery_max -%}
+                    {%- render 'product-card', product: product, reveal: settings.stagger_products_apparition, position: forloop.index, hide_product_information: section.settings.hide_product_information, stacked: true, gallery_context: 'collection' -%}
                   {%- endfor -%}
                 </product-list>
 
@@ -330,105 +312,6 @@ LIQUID
       "label": "t:global.product_list.show_grid_mode_selector",
       "info": "t:global.product_list.show_grid_mode_selector_info",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "Swipe galleria sulle card"
-    },
-    {
-      "type": "checkbox",
-      "id": "swipe_gallery",
-      "label": "Sfoglia le foto dalla card",
-      "info": "L'utente scorre tutte le foto del prodotto senza uscire dalla collezione.",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "swipe_gallery_max",
-      "label": "Numero massimo di foto",
-      "info": "0 = tutte le foto del prodotto.",
-      "min": 0,
-      "max": 20,
-      "step": 1,
-      "default": 0
-    },
-    {
-      "type": "checkbox",
-      "id": "swipe_gallery_hover",
-      "label": "Mostra la seconda foto in mouse over",
-      "info": "Solo desktop.",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "swipe_gallery_arrows",
-      "label": "Mostra le frecce in mouse over",
-      "info": "Solo desktop.",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "swipe_gallery_arrow_size",
-      "label": "Dimensione delle frecce",
-      "min": 20,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 30
-    },
-    {
-      "type": "color",
-      "id": "swipe_gallery_arrow_color",
-      "label": "Colore delle frecce",
-      "info": "Vuoto = colore del testo."
-    },
-    {
-      "type": "color",
-      "id": "swipe_gallery_arrow_background",
-      "label": "Sfondo delle frecce",
-      "info": "Vuoto = colore di sfondo della pagina."
-    },
-    {
-      "type": "checkbox",
-      "id": "swipe_gallery_line",
-      "label": "Mostra la linea sotto la foto",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "swipe_gallery_line_size",
-      "label": "Spessore della linea",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "unit": "px",
-      "default": 2
-    },
-    {
-      "type": "range",
-      "id": "swipe_gallery_line_gap",
-      "label": "Spazio tra i segmenti",
-      "min": 0,
-      "max": 12,
-      "step": 1,
-      "unit": "px",
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "swipe_gallery_line_distance",
-      "label": "Distanza dalla foto",
-      "min": 0,
-      "max": 20,
-      "step": 1,
-      "unit": "px",
-      "default": 6
-    },
-    {
-      "type": "color",
-      "id": "swipe_gallery_line_color",
-      "label": "Colore della linea",
-      "info": "Vuoto = colore del testo."
     },
     {
       "type": "header",

@@ -203,6 +203,21 @@ note that this may have impact on different places.
     --warning-text: {{ settings.warning_color.rgb }};
     --error-background: {{ error_background.rgb }};
     --error-text: {{ settings.error_color.rgb }};
+
+    /* Riviera: swipe gallery on the product cards */
+    --card-gallery-line-size: {{ settings.swipe_gallery_line_size }}px;
+    --card-gallery-line-gap: {{ settings.swipe_gallery_line_gap }}px;
+    --card-gallery-line-distance: {{ settings.swipe_gallery_line_distance }}px;
+    --card-gallery-arrow-size: {{ settings.swipe_gallery_arrow_size }}px;
+    {%- if settings.swipe_gallery_line_color != blank and settings.swipe_gallery_line_color.alpha != 0 %}
+    --card-gallery-line-color: {{ settings.swipe_gallery_line_color.rgb }};
+    {%- endif %}
+    {%- if settings.swipe_gallery_arrow_color != blank and settings.swipe_gallery_arrow_color.alpha != 0 %}
+    --card-gallery-arrow-color: {{ settings.swipe_gallery_arrow_color.rgb }};
+    {%- endif %}
+    {%- if settings.swipe_gallery_arrow_background != blank and settings.swipe_gallery_arrow_background.alpha != 0 %}
+    --card-gallery-arrow-background: {{ settings.swipe_gallery_arrow_background.rgb }};
+    {%- endif %}
   }
 
   {%- for color_scheme in settings.color_schemes -%}

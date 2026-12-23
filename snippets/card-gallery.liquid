@@ -1,0 +1,81 @@
+{%- comment -%}
+----------------------------------------------------------------------------------------------------------------------
+CARD GALLERY COMPONENT (Riviera)
+----------------------------------------------------------------------------------------------------------------------
+
+Render the images of a product as a gallery that can be browsed directly from a product card. All the options are in the
+theme settings ("Swipe galleria sulle card").
+
+********************************************
+Supported variables
+********************************************
+
+* product: the product to render
+* main_media: the first media to show. The media before it are never shown (used for products tagged "DOUBLE")
+* context: "collection" or "carousel"
+* class: extra classes for the wrapper
+* link_class: classes for the link
+* image_class: classes for all the images
+* main_image_class: extra classes for the first image
+* loading: loading strategy of the first image
+* sizes: the sizes attribute of the images
+* widths: the widths of the images
+{%- endcomment -%}
+
+{%- liquid
+  assign gallery_max = settings.swipe_gallery_max
+
+  if context == 'carousel'
+    assign gallery_max = settings.swipe_gallery_carousel_max
+  endif
+
+  assign gallery_size = product.media.size | minus: main_media.position | plus: 1
+
+  if gallery_max > 0
+    assign gallery_size = gallery_size | at_most: gallery_max
+  endif
+
+  assign gallery_last_position = main_media.position | plus: gallery_size | minus: 1
+  assign first_image_class = image_class | append: ' ' | append: main_image_class
+-%}
+
+<card-gallery class="card-gallery card-gallery--{{ context }} {{ class }}" {% if settings.swipe_gallery_hover %}hover-image{% endif %}>
+  <div class="card-gallery__viewport">
+    <a href="{{ product.url }}" class="card-gallery__track {{ link_class }}" draggable="false" data-instant>
+      {{- main_media | image_url: width: main_media.width | image_tag: loading: loading, sizes: sizes, widths: widths, draggable: 'false', class: first_image_class -}}
+
+      {%- if gallery_size > 1 -%}
+        {%- for media in product.media -%}
+          {%- if media.position > main_media.position and media.position <= gallery_last_position -%}
+            <span class="card-gallery__slide">
+              {{- media | image_url: width: media.width | image_tag: loading: 'lazy', fetchpriority: 'low', sizes: sizes, widths: widths, draggable: 'false', class: image_class -}}
+            </span>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </a>
+
+    {%- if settings.swipe_gallery_arrows and gallery_size > 1 -%}
+      <button type="button" class="card-gallery__arrow card-gallery__arrow--previous" data-direction="-1">
+        <span class="sr-only">{{ 'general.accessibility.previous' | t }}</span>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 10 16" fill="none"><path d="M8.5 1 1.5 8l7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button type="button" class="card-gallery__arrow card-gallery__arrow--next" data-direction="1">
+        <span class="sr-only">{{ 'general.accessibility.next' | t }}</span>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 10 16" fill="none"><path d="M1.5 1l7 7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    {%- endif -%}
+  </div>
+
+  {%- if settings.swipe_gallery_line -%}
+    {%- comment -%}With a single image the line is empty, but it keeps its space so that all the titles are aligned{%- endcomment -%}
+    <div class="card-gallery__line" aria-hidden="true">
+      {%- if gallery_size > 1 -%}
+        {%- for i in (1..gallery_size) -%}
+          <span class="card-gallery__segment {% if forloop.first %}is-active{% endif %}"></span>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</card-gallery>

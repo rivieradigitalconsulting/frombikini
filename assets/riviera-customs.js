@@ -38,7 +38,7 @@ if (!window.customElements.get("size-guide-slot")) {
 }
 
 /**
- * Swipe gallery on the product cards (collection page)
+ * Swipe gallery on the product cards (collection page and carousels)
  *
  * The images are in a native scroller, so touch and trackpad need no code. This element keeps the segmented line in sync with the
  * scroll, moves the gallery with the arrows, and shows the second image while a mouse is over the card.
@@ -68,6 +68,7 @@ var CardGallery = class extends HTMLElement {
     this.viewport.addEventListener("focusin", () => this.#loadImages(), options);
 
     this.querySelectorAll(".card-gallery__arrow").forEach((arrow) => {
+      arrow.addEventListener("mousedown", (event) => event.stopPropagation(), options); // Do not start the drag of the carousel
       arrow.addEventListener("click", () => this.#step(Number(arrow.dataset.direction)), options);
     });
 

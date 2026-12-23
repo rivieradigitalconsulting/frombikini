@@ -8,6 +8,138 @@
     "theme_support_url": "https://support.maestrooo.com/article/203-contact-us"
   },
   {
+    "name": "Swipe galleria sulle card",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Dove"
+      },
+      {
+        "type": "checkbox",
+        "id": "swipe_gallery_collection",
+        "label": "Attivo nelle pagine collezione",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "swipe_gallery_carousel",
+        "label": "Attivo nei caroselli di prodotti",
+        "info": "Home, landing, prodotti correlati, visti di recente, shop the look e complementari.",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Foto"
+      },
+      {
+        "type": "range",
+        "id": "swipe_gallery_max",
+        "label": "Numero massimo di foto in collezione",
+        "info": "0 = tutte le foto del prodotto.",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "swipe_gallery_carousel_max",
+        "label": "Numero massimo di foto nei caroselli",
+        "info": "0 = tutte. Su mobile, dopo l'ultima foto lo swipe passa al prodotto successivo.",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 0
+      },
+      {
+        "type": "checkbox",
+        "id": "swipe_gallery_hover",
+        "label": "Mostra la seconda foto in mouse over",
+        "info": "Solo desktop.",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Frecce"
+      },
+      {
+        "type": "checkbox",
+        "id": "swipe_gallery_arrows",
+        "label": "Mostra le frecce in mouse over",
+        "info": "Solo desktop.",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "swipe_gallery_arrow_size",
+        "label": "Dimensione",
+        "min": 20,
+        "max": 48,
+        "step": 2,
+        "unit": "px",
+        "default": 30
+      },
+      {
+        "type": "color",
+        "id": "swipe_gallery_arrow_color",
+        "label": "Colore",
+        "info": "Vuoto = colore del testo."
+      },
+      {
+        "type": "color",
+        "id": "swipe_gallery_arrow_background",
+        "label": "Sfondo",
+        "info": "Vuoto = colore di sfondo della sezione."
+      },
+      {
+        "type": "header",
+        "content": "Linea sotto la foto"
+      },
+      {
+        "type": "checkbox",
+        "id": "swipe_gallery_line",
+        "label": "Mostra la linea",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "swipe_gallery_line_size",
+        "label": "Spessore",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "unit": "px",
+        "default": 2
+      },
+      {
+        "type": "range",
+        "id": "swipe_gallery_line_gap",
+        "label": "Spazio tra i segmenti",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "unit": "px",
+        "default": 4
+      },
+      {
+        "type": "range",
+        "id": "swipe_gallery_line_distance",
+        "label": "Distanza dalla foto",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 6
+      },
+      {
+        "type": "color",
+        "id": "swipe_gallery_line_color",
+        "label": "Colore",
+        "info": "Vuoto = colore del testo."
+      }
+    ]
+  },
+  {
     "name": "Riviera",
     "settings": [
       {

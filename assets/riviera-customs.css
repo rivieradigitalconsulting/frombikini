@@ -310,7 +310,7 @@
   display: none !important;
 }
 
-/* Swipe gallery on the product cards of the collection page */
+/* Swipe gallery on the product cards */
 .card-gallery {
   display: block;
 }
@@ -319,7 +319,7 @@
   position: relative;
 }
 
-.product-card__media.card-gallery__track {
+.card-gallery__viewport > .card-gallery__track {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
@@ -339,7 +339,7 @@
   scroll-snap-stop: always;
 }
 
-.card-gallery__track > .product-card__image {
+.card-gallery__track > img {
   width: 100%;
 }
 
@@ -350,7 +350,7 @@
   overflow: hidden;
 }
 
-.card-gallery__slide > .product-card__image {
+.card-gallery__slide > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -422,6 +422,35 @@
   .card-gallery__arrow:focus-visible {
     opacity: 1;
   }
+}
+
+/* In the carousels, a swipe on the first or last image moves the carousel to the previous or next product */
+.card-gallery--carousel > .card-gallery__viewport > .card-gallery__track {
+  overscroll-behavior-x: auto;
+}
+
+/* The arrows of the carousel are in the middle, so the ones of the card go at the bottom of the image */
+.floating-controls-container .card-gallery__arrow {
+  inset-block: auto 2px;
+  transform: none;
+}
+
+/* Small cards of the complementary products */
+.horizontal-product-card .card-gallery {
+  --card-gallery-arrow-size: 20px;
+}
+
+.horizontal-product-card .card-gallery__arrow {
+  width: 30px;
+  height: 44px;
+}
+
+.horizontal-product-card .card-gallery__arrow--previous {
+  inset-inline-start: 0;
+}
+
+.horizontal-product-card .card-gallery__arrow--next {
+  inset-inline-end: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
