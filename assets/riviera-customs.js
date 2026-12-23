@@ -91,15 +91,19 @@ var CardGallery = class extends HTMLElement {
     return this.track.children.length;
   }
 
+  get slideDistance() {
+    return (this.track.scrollWidth - this.track.clientWidth) / (this.count - 1);
+  }
+
   get index() {
-    return Math.round(Math.abs(this.track.scrollLeft) / (this.track.clientWidth || 1));
+    return Math.round(Math.abs(this.track.scrollLeft) / (this.slideDistance || 1));
   }
 
   #goTo(index, smooth = false) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const direction = getComputedStyle(this.track).direction === "rtl" ? -1 : 1;
 
-    this.track.scrollTo({ left: index * this.track.clientWidth * direction, behavior: smooth && !reducedMotion ? "smooth" : "instant" });
+    this.track.scrollTo({ left: index * this.slideDistance * direction, behavior: smooth && !reducedMotion ? "smooth" : "instant" });
   }
 
   // When the arrow is clicked quickly the scroll is still running, so we start from where the gallery is going
