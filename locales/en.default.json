@@ -12,6 +12,7 @@
     "snippets": {
       "product-variants": {
         "color_prefix": "Color",
+        "braid_color_prefix": "Braid color",
         "color_remaining": "+{{ remaining }} colors"
       }
     }

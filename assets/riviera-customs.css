@@ -177,3 +177,60 @@
 .product-info__block-group.feature-badge-list {
   padding-bottom: 8px !important;
 }
+
+/* ===== Colore treccia (PDP): pallini quadrati ===== */
+.color-variants__swatch--square {
+  border-radius: 0;
+}
+
+.braid-variants {
+  margin-top: 16px;
+}
+
+/* ===== Selettore varianti: stati come da tavole =====
+   Selezionata: 100% + linea sotto. Disponibile: 20%. Non disponibile: 20% + sbarra.
+   Le dimensioni del testo restano quelle del tema. */
+.variant-picker__option-values:has(> .block-swatch) {
+  gap: 4px 0;
+  margin-inline: -9px;
+}
+
+.variant-picker .block-swatch {
+  min-width: 40px;
+  padding: 2px 9px 12px;
+  border: 0;
+  color: rgb(var(--text-color));
+  opacity: .2;
+}
+
+.variant-picker :checked + .block-swatch,
+.variant-picker .block-swatch.is-selected {
+  opacity: 1;
+}
+
+.variant-picker .block-swatch::before,
+.variant-picker .block-swatch::after {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.variant-picker .block-swatch.is-disabled::before {
+  top: calc(50% - 6px);
+}
+
+.variant-picker :checked + .block-swatch::after,
+.variant-picker .block-swatch.is-selected::after {
+  content: "";
+  bottom: 2px;
+}
+
+.block-swatch__icon {
+  width: 46px;
+  height: 30px;
+  object-fit: contain;
+}

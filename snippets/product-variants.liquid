@@ -9,16 +9,37 @@
   assign current_color = current_product.metafields.pdp.filter_color
   assign swatch_size = swatch_size | default: 10
 
-  assign remaining = color_variants.size | minus: 1
+  # Products that differ only by the braid colour share the same colour: a single dot is kept for each group, giving
+  # precedence to the current product. The braid colour is chosen with the dedicated square swatches.
+  assign shown_ids = '|' | append: current_product.id | append: '|'
+  assign shown_count = 0
+  for color_variant in color_variants
+    assign is_duplicate = false
+    if color_variant.id != current_product.id
+      for braid_variant in color_variant.metafields.pdp.varianti_colore_treccia.value
+        assign braid_variant_key = '|' | append: braid_variant.id | append: '|'
+        if braid_variant.id != color_variant.id and shown_ids contains braid_variant_key
+          assign is_duplicate = true
+          break
+        endif
+      endfor
+    endif
+    unless is_duplicate
+      assign shown_ids = shown_ids | append: color_variant.id | append: '|'
+      assign shown_count = shown_count | plus: 1
+    endunless
+  endfor
+
+  assign remaining = shown_count | minus: 1
 
   assign limit_mobile = false
   assign limit_desktop = false
   if is_plp == true
-    if settings.cusotm_riviera_tile_swatch_mobile_limit > 0 and color_variants.size > settings.cusotm_riviera_tile_swatch_mobile_limit
+    if settings.cusotm_riviera_tile_swatch_mobile_limit > 0 and shown_count > settings.cusotm_riviera_tile_swatch_mobile_limit
       assign limit_mobile = true
     endif
 
-    if settings.cusotm_riviera_tile_swatch_desktop_limit > 0 and color_variants.size > settings.cusotm_riviera_tile_swatch_desktop_limit
+    if settings.cusotm_riviera_tile_swatch_desktop_limit > 0 and shown_count > settings.cusotm_riviera_tile_swatch_desktop_limit
       assign limit_desktop = true
     endif
   endif
@@ -78,6 +99,8 @@
     {% endif %}
     <div class="color-variants__swatch-list">
       {% for color_variant in color_variants %}
+        {% assign color_variant_key = '|' | append: color_variant.id | append: '|' %}
+        {% unless shown_ids contains color_variant_key %}{% continue %}{% endunless %}
         {% liquid
           assign is_selected = false
           if color_variant.id == current_product.id

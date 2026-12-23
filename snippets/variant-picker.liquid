@@ -60,6 +60,25 @@ Supported variables
         if variant_image_options contains option_downcase
           assign resolved_option_selector_style = 'variant_image'
         endif
+
+        # Riviera: icons come from the "icona_opzione" metaobject. An entry applies when one of its "valori" matches the option value.
+        # When at least one value has an icon, the name of the selected value is shown next to the option name.
+        assign has_option_icons = false
+
+        if resolved_option_selector_style == 'block'
+          for option_value in option.values
+            assign option_value_name = option_value.name | downcase | strip
+
+            for option_icon in metaobjects.icona_opzione.values
+              for icon_value in option_icon.valori.value
+                assign icon_value_name = icon_value | downcase | strip
+                if icon_value_name == option_value_name and option_icon.icona.value != blank
+                  assign has_option_icons = true
+                endif
+              endfor
+            endfor
+          endfor
+        endif
       %}
 
       <fieldset class="variant-picker__option v-stack gap-2">
@@ -69,6 +88,8 @@ Supported variables
 
             {%- if resolved_option_selector_style == 'swatch' or resolved_option_selector_style == 'variant_image' -%}
               <span>{{ option.selected_value }}</span>
+            {%- elsif has_option_icons -%}
+              <strong>{{ option.selected_value }}</strong>
             {%- endif -%}
           </div>
 
@@ -165,7 +186,22 @@ Supported variables
                   when 'swatch'
                     render 'option-value', type: 'swatch', form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                   when 'block'
-                    render 'option-value', type: 'block', form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
+                    assign value_icon = nil
+
+                    if has_option_icons
+                      assign option_value_name = option_value.name | downcase | strip
+
+                      for option_icon in metaobjects.icona_opzione.values
+                        for icon_value in option_icon.valori.value
+                          assign icon_value_name = icon_value | downcase | strip
+                          if icon_value_name == option_value_name
+                            assign value_icon = option_icon.icona.value
+                          endif
+                        endfor
+                      endfor
+                    endif
+
+                    render 'option-value', type: 'block', icon: value_icon, form: form_id, option_value: option_value, param_name: name, option_position: option.position, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                   when 'block_swatch'
                     render 'option-value', type: 'block', form: form_id, option_value: option_value, param_name: name, option_position: option.position, show_swatch: true, hide_if_disabled: hide_sold_out_variants, reload_page_for_combined_products: is_main_product, id_prefix: forloop.index
                 endcase

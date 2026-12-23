@@ -30,6 +30,7 @@ Supported variables
 Block specific parameters
 
 * show_swatch: if set to true, show the colors as a small tile.
+* icon: an image shown in place of the label. The label stays available to screen readers and as a tooltip. [OPTIONAL]
 
 Color swatch specific parameters:
 
@@ -161,12 +162,17 @@ Thumbnail specific parameters:
   {%- when 'block' -%}
     {%- assign white_label = 'general.label.white' | t | downcase -%}
 
-    <{{ option_value_tag }} class="block-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }}>
+    <{{ option_value_tag }} class="block-swatch {% if disabled %}is-disabled{% endif %} {% if selected and option_value_tag == 'a' %}is-selected{% endif %}" {{ attributes }} {% if icon != blank %}title="{{ label | default: value | escape }}"{% endif %}>
       {%- if show_swatch -%}
         <span class="block-swatch__color {% if settings.round_color_swatches %}rounded-full{% endif %} {% if white_label == downcase_label %}border{% endif %}" style="{{ swatch_style }}"></span>
       {%- endif -%}
 
-      <span>{{ label | default: value }}</span>
+      {%- if icon != blank -%}
+        <img class="block-swatch__icon" src="{{ icon | image_url: width: 280 }}" width="46" height="30" alt="" loading="lazy">
+        <span class="sr-only">{{ label | default: value }}</span>
+      {%- else -%}
+        <span>{{ label | default: value }}</span>
+      {%- endif -%}
     </{{ option_value_tag }}>
 
   {%- when 'swatch' -%}
