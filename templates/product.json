@@ -38,6 +38,8 @@
         "color_variants_zF7YYB": {
           "type": "color_variants",
           "settings": {
+            "color_source": "product",
+            "title_label": "",
             "current_product": "{{ product }}",
             "color_variants": "{{ product.metafields.pdp.varianti_colore.value }}",
             "padding_top_mobile": 10,
@@ -48,7 +50,11 @@
             "title_size_mobile": 13,
             "title_size_desktop": 13,
             "swatch_size": 25,
-            "swatch_spacing": 6
+            "swatch_spacing": 6,
+            "swatch_shape": "round",
+            "selected_color": "#000000",
+            "selected_width": 1,
+            "selected_offset": 1
           }
         },
         "kiwi_size_chart_recommender_kiwi_sizing_qRhUVB": {
@@ -66,7 +72,43 @@
             "selector_style": "block",
             "swatch_selector_style": "swatch",
             "variant_image_options": "",
-            "size_chart_page": ""
+            "size_chart_page": "",
+            "value_style": "underline",
+            "available_opacity": 20,
+            "unavailable_opacity": 20,
+            "show_unavailable_line": true,
+            "line_color": "",
+            "line_width": 22,
+            "line_thickness": 2,
+            "line_spacing": 8,
+            "values_spacing": 18,
+            "show_icons": true,
+            "show_selected_name": true,
+            "icon_width": 46,
+            "icon_height": 30,
+            "icons_spacing": 20
+          }
+        },
+        "color_variants_trecce": {
+          "type": "color_variants",
+          "settings": {
+            "color_source": "braids",
+            "title_label": "",
+            "current_product": "{{ product }}",
+            "color_variants": "{{ product.metafields.pdp.varianti_colore_treccia.value }}",
+            "padding_top_mobile": 10,
+            "padding_bottom_mobile": 15,
+            "padding_top_desktop": 0,
+            "padding_bottom_desktop": 10,
+            "title_spacing": 8,
+            "title_size_mobile": 13,
+            "title_size_desktop": 13,
+            "swatch_size": 25,
+            "swatch_spacing": 10,
+            "swatch_shape": "square",
+            "selected_color": "#000000",
+            "selected_width": 1,
+            "selected_offset": 1
           }
         },
         "quantity_selector": {
@@ -248,24 +290,6 @@
           "type": "pickup_availability",
           "disabled": true,
           "settings": {}
-        },
-        "color_variants_trecce": {
-          "type": "color_variants",
-          "settings": {
-            "current_product": "{{ product }}",
-            "color_variants": "{{ product.metafields.pdp.varianti_colore_treccia.value }}",
-            "padding_top_mobile": 10,
-            "padding_bottom_mobile": 10,
-            "padding_top_desktop": 0,
-            "padding_bottom_desktop": 0,
-            "title_spacing": 8,
-            "title_size_mobile": 13,
-            "title_size_desktop": 13,
-            "swatch_size": 25,
-            "swatch_spacing": 6,
-            "color_source": "braids",
-            "swatch_shape": "square"
-          }
         }
       },
       "block_order": [
