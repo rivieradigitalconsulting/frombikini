@@ -24,7 +24,7 @@ Optional: title_label (replaces the default title), swatch_shape ("round" or "sq
   if is_braids
     assign current_color = current_product.metafields.pdp.braids_color
     assign current_color_title = current_color.value.braids_color_title
-    if current_color.value == blank
+    if current_color == blank
       assign show_block = false
     endif
   else
