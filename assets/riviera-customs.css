@@ -309,3 +309,123 @@
 .size-guide-slot--no-icon .ks-chart-modal-link svg {
   display: none !important;
 }
+
+/* Swipe gallery on the product cards of the collection page */
+.card-gallery {
+  display: block;
+}
+
+.card-gallery__viewport {
+  position: relative;
+}
+
+.product-card__media.card-gallery__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.card-gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.card-gallery__track > * {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.card-gallery__track > .product-card__image {
+  width: 100%;
+}
+
+/* The first image sets the height of the card, the other ones fill it */
+.card-gallery__slide {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-gallery__slide > .product-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.card-gallery__line {
+  display: flex;
+  gap: var(--card-gallery-line-gap, 4px);
+  height: var(--card-gallery-line-size, 2px);
+  margin-block-start: var(--card-gallery-line-distance, 6px);
+}
+
+.card-gallery__segment {
+  flex: 1;
+  background: rgb(var(--card-gallery-line-color, var(--text-color)) / .18);
+  transition: background .2s ease-in-out;
+}
+
+.card-gallery__segment.is-active {
+  background: rgb(var(--card-gallery-line-color, var(--text-color)));
+}
+
+/* The button is larger than the visible circle, to be easier to click */
+.card-gallery__arrow {
+  display: none;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  width: calc(var(--card-gallery-arrow-size, 30px) + 14px);
+  height: calc(var(--card-gallery-arrow-size, 30px) + 14px);
+  color: rgb(var(--card-gallery-arrow-color, var(--text-color)));
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity .2s ease-in-out;
+}
+
+.card-gallery__arrow--previous {
+  inset-inline-start: 2px;
+}
+
+.card-gallery__arrow--next {
+  inset-inline-end: 2px;
+}
+
+.card-gallery__arrow::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: var(--card-gallery-arrow-size, 30px);
+  height: var(--card-gallery-arrow-size, 30px);
+  border-radius: 50%;
+  background: rgb(var(--card-gallery-arrow-background, var(--background)));
+}
+
+.card-gallery__arrow > svg {
+  grid-area: 1 / 1;
+  position: relative;
+  width: calc(var(--card-gallery-arrow-size, 30px) * .27);
+  height: auto;
+}
+
+@media screen and (hover: hover) and (pointer: fine) {
+  .card-gallery__arrow {
+    display: grid;
+  }
+
+  .card-gallery__viewport:hover > .card-gallery__arrow,
+  .card-gallery__arrow:focus-visible {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-gallery__arrow,
+  .card-gallery__segment {
+    transition: none;
+  }
+}

@@ -20,6 +20,11 @@ Supported variables
 * show_secondary_image: show or not the secondary media on hover. If nothing is set, the theme uses the default product card setting
 * show_swatches: show or not the swatches. The swatch type is inferred from setting, and will default to true if nothing is set.
 * hide_product_information: if set to true, all content (vendor, badge, title...) are not rendered, to create image-based grid
+* swipe_gallery: if set to true, all the images of the product can be browsed directly from the card (default to false)
+* swipe_gallery_hover: show the second visible image when hovering the card with a mouse
+* swipe_gallery_arrows: show the previous/next arrows on hover
+* swipe_gallery_line: show the segmented line below the image
+* swipe_gallery_max: maximum number of images to browse (0 means all of them)
 * quick_buy_context: a unique text to dissociate quick buy if the same product is embedded multiple times
 {%- endcomment -%}
 
@@ -72,7 +77,35 @@ Supported variables
         {%- render 'product-badges', product: product, vertical: true, context: 'card' -%}
       {%- endif -%}
 
-      <a href="{{ product.url }}" class="product-card__media" draggable="false" data-instant>
+      {%- liquid
+        # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
+        assign main_media = product.featured_media
+        assign product_tags = product.tags | join: ',' | downcase | split: ','
+
+        if product_tags contains 'double' and product.media.size > 1
+          assign main_media = product.media[1]
+        endif
+
+        # Riviera: swipe gallery, made of the main media and all the ones after it
+        assign gallery_size = 1
+
+        if swipe_gallery
+          assign gallery_size = product.media.size | minus: main_media.position | plus: 1
+
+          if swipe_gallery_max > 0
+            assign gallery_size = gallery_size | at_most: swipe_gallery_max
+          endif
+        endif
+
+        assign gallery_last_position = main_media.position | plus: gallery_size | minus: 1
+      -%}
+
+      {%- if swipe_gallery -%}
+        <card-gallery class="card-gallery" {% if swipe_gallery_hover %}hover-image{% endif %}>
+          <div class="card-gallery__viewport">
+      {%- endif -%}
+
+      <a href="{{ product.url }}" class="product-card__media {% if swipe_gallery %}card-gallery__track{% endif %}" draggable="false" data-instant>
         {%- capture sizes -%}
           {%- if stacked -%}
             (max-width: 699px) calc(100vw / {{ section.settings.products_per_row_mobile }}), (max-width: 999px) calc(100vw / {{ 3 | at_most: section.settings.products_per_row_desktop | default: 3 }} - 64px), calc((100vw - 96px) / {{ section.settings.products_per_row_desktop | default: 3 }} - (24px / {{ section.settings.products_per_row_desktop | default: 3 }} * {{ section.settings.products_per_row_desktop | default: 3 | minus: 1 }}))
@@ -87,22 +120,13 @@ Supported variables
           if section.index > 3 or position > 3
             assign main_media_loading_strategy = 'lazy'
           endif
-
-          # Riviera: products tagged "DOUBLE" (in any case) keep their first media for the Meta feed, so the second one is used here
-          assign main_media = product.featured_media
-
-          assign product_tags = product.tags | join: ',' | downcase | split: ','
-
-          if product_tags contains 'double' and product.media.size > 1
-            assign main_media = product.media[1]
-          endif
         -%}
 
         {%- capture main_image_classes -%}product-card__image product-card__image--primary {% if settings.product_image_aspect_ratio contains 'crop' %}object-cover{% endif %} aspect-{{ settings.product_image_aspect_ratio | split: '_' | first }}{%- endcapture -%}
         {{- main_media | image_url: width: main_media.width | image_tag: loading: main_media_loading_strategy, sizes: sizes, widths: '200,300,400,500,600,700,800,1000,1200,1400,1600,1800', draggable: 'false', class: main_image_classes -}}
 
         {%- liquid
-          if show_secondary_image and product.media.size > 1
+          if show_secondary_image and product.media.size > 1 and swipe_gallery != true
             assign next_media = product.media[main_media.position] | default: product.media[1]
 
             if next_media != blank and next_media != main_media
@@ -110,7 +134,45 @@ Supported variables
             endif
           endif
         -%}
+
+        {%- if gallery_size > 1 -%}
+          {%- for media in product.media -%}
+            {%- if media.position > main_media.position and media.position <= gallery_last_position -%}
+              <span class="card-gallery__slide">
+                {%- capture slide_image_classes -%}product-card__image {% if settings.product_image_aspect_ratio contains 'crop' %}object-cover{% endif %}{%- endcapture -%}
+                {{- media | image_url: width: media.width | image_tag: loading: 'lazy', fetchpriority: 'low', sizes: sizes, widths: '200,300,400,500,600,700,800,1000,1200,1400,1600,1800', draggable: 'false', class: slide_image_classes -}}
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
       </a>
+
+      {%- if swipe_gallery -%}
+            {%- if swipe_gallery_arrows and gallery_size > 1 -%}
+              <button type="button" class="card-gallery__arrow card-gallery__arrow--previous" data-direction="-1">
+                <span class="sr-only">{{ 'general.accessibility.previous' | t }}</span>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 10 16" fill="none"><path d="M8.5 1 1.5 8l7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+
+              <button type="button" class="card-gallery__arrow card-gallery__arrow--next" data-direction="1">
+                <span class="sr-only">{{ 'general.accessibility.next' | t }}</span>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 10 16" fill="none"><path d="M1.5 1l7 7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            {%- endif -%}
+          </div>
+
+          {%- if swipe_gallery_line -%}
+            {%- comment -%}With a single image the line is empty, but it keeps its space so that all the titles are aligned{%- endcomment -%}
+            <div class="card-gallery__line" aria-hidden="true">
+              {%- if gallery_size > 1 -%}
+                {%- for i in (1..gallery_size) -%}
+                  <span class="card-gallery__segment {% if forloop.first %}is-active{% endif %}"></span>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </card-gallery>
+      {%- endif -%}
 
       {%- if show_quick_buy and product.available -%}
         {%- if product.variants.size == 1 and product.selling_plan_groups.size == 0 -%}
