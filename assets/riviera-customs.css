@@ -118,10 +118,12 @@
   }
 
   /* Bottone -> link sottolineato sempre, colore 564747 */
-  .complementary-products .horizontal-product-card__info > button[class*="large:horizontal-product-card__button"] {
+  .complementary-products .horizontal-product-card__info > button[class*="large:horizontal-product-card__button"],
+  .complementary-products .horizontal-product-card__info > product-form button[class*="large:horizontal-product-card__button"] {
     display: none !important;
   }
-  .complementary-products .horizontal-product-card__info > button[class*="narrow:horizontal-product-card__button"] {
+  .complementary-products .horizontal-product-card__info > button[class*="narrow:horizontal-product-card__button"],
+  .complementary-products .horizontal-product-card__info > product-form button[class*="narrow:horizontal-product-card__button"] {
     display: block !important;
     width: auto;
     padding: 0;
@@ -133,6 +135,36 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
+  }
+}
+
+/* Prodotti affiancati: le colonne visibili arrivano dalle impostazioni del blocco */
+.complementary-products__product-list--carousel {
+  --complementary-gap: 12px;
+  --complementary-peek: .2; /* quanto spunta il prodotto successivo quando si scorre */
+  grid: auto / auto-flow calc((100% - var(--complementary-gap) * (var(--complementary-per-row, 1) - 1)) / var(--complementary-per-row, 1));
+  gap: var(--complementary-gap);
+}
+.complementary-products__product-list--scrollable:not([style*="per-row: 1"]) {
+  grid-auto-columns: calc((100% - var(--complementary-gap) * var(--complementary-per-row, 1)) / (var(--complementary-per-row, 1) + var(--complementary-peek)));
+}
+@media (min-width: 700px) {
+  .complementary-products__product-list--carousel {
+    --complementary-gap: 20px;
+    --complementary-peek: .35;
+  }
+
+  /* "Aggiungi al carrello" sulla stessa linea anche se un titolo va su due righe */
+  .complementary-products__product-list--carousel .horizontal-product-card {
+    align-self: stretch;
+    justify-content: flex-start;
+  }
+  .complementary-products__product-list--carousel .horizontal-product-card__info {
+    flex: 1 0 auto;
+  }
+  .complementary-products__product-list--carousel .horizontal-product-card__info > button,
+  .complementary-products__product-list--carousel .horizontal-product-card__info > product-form {
+    margin-block-start: auto;
   }
 }
 

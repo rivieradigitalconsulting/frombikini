@@ -14,18 +14,39 @@ Supported variables
 * block: the block containing the information to render itself
 {%- endcomment -%}
 
+{%- liquid
+  # Riviera: show several products side by side, and only scroll when there are more products than visible columns
+  assign products_total = recommendations.products_count | default: 0
+  assign per_row_desktop = block.settings.products_per_row_desktop | default: 3 | at_most: products_total | at_least: 1
+  assign per_row_mobile = block.settings.products_per_row_mobile | default: 2 | at_most: products_total | at_least: 1
+
+  assign scroll_desktop = false
+  assign scroll_mobile = false
+
+  if products_total > per_row_desktop
+    assign scroll_desktop = true
+  endif
+
+  if products_total > per_row_mobile
+    assign scroll_mobile = true
+  endif
+
+  assign dots_desktop = products_total | minus: per_row_desktop | plus: 1
+  assign dots_mobile = products_total | minus: per_row_mobile | plus: 1
+-%}
+
 <product-recommendations class="block" hidden product="{{ product.id }}" limit="{{ block.settings.products_count }}" intent="complementary">
   {%- if recommendations.performed and recommendations.intent == 'complementary' and recommendations.products_count > 0 -%}
     <div class="complementary-products">
       {%- assign carousel_id = 'complementary-products-carousel-' | append: block.id -%}
 
-      {%- if block.settings.title != blank or block.settings.stack_products == false and recommendations.products_count > 1 -%}
+      {%- if block.settings.title != blank or block.settings.stack_products == false and scroll_desktop -%}
         <div class="complementary-products__header {% if block.settings.show_below_gallery and block.settings.stack_products %}justify-center{% endif %}">
           <p class="h5">{{ block.settings.title }}</p>
 
-          {%- if block.settings.stack_products == false and recommendations.products_count > 1 -%}
+          {%- if block.settings.stack_products == false and scroll_desktop -%}
             <carousel-navigation aria-controls="{{ carousel_id }}" class="page-dots page-dots--narrow sm-max:hidden">
-              {%- for i in (1..recommendations.products_count) -%}
+              {%- for i in (1..dots_desktop) -%}
                 <button class="relative" aria-current="{% if forloop.first %}true{% else %}false{% endif %}">
                   <span class="sr-only">{{ 'general.accessibility.go_to_item' | t: index: forloop.index }}</span>
                 </button>
@@ -47,7 +68,7 @@ Supported variables
         </div>
       {%- else -%}
         <div class="sm-max:hidden">
-          <scroll-carousel id="{{ carousel_id }}" class="complementary-products__product-list complementary-products__product-list--carousel scroll-area snap-x">
+          <scroll-carousel id="{{ carousel_id }}" class="complementary-products__product-list complementary-products__product-list--carousel {% if scroll_desktop %}complementary-products__product-list--scrollable{% endif %} scroll-area snap-x" style="--complementary-per-row: {{ per_row_desktop }}">
             {{- complementary_products -}}
           </scroll-carousel>
         </div>
@@ -55,15 +76,15 @@ Supported variables
         <div class="v-stack gap-5 sm:hidden">
           {%- assign carousel_mobile_id = 'complementary-products-mobile-carousel-' | append: block.id -%}
 
-          <scroll-carousel id="{{ carousel_mobile_id }}" class="complementary-products__product-list complementary-products__product-list--carousel bleed scroll-area snap-x">
+          <scroll-carousel id="{{ carousel_mobile_id }}" class="complementary-products__product-list complementary-products__product-list--carousel {% if scroll_mobile %}complementary-products__product-list--scrollable bleed{% endif %} scroll-area snap-x" style="--complementary-per-row: {{ per_row_mobile }}">
             {%- for product in recommendations.products -%}
               {%- render 'product-card', product: product, show_quick_buy: block.settings.show_quick_buy, show_badges: false, show_vendor: false, show_rating: false, show_secondary_image: false, show_swatches: false -%}
             {%- endfor -%}
           </scroll-carousel>
 
-          {%- if recommendations.products_count > 1 -%}
+          {%- if scroll_mobile -%}
             <carousel-navigation aria-controls="{{ carousel_mobile_id }}" class="page-dots">
-              {%- for i in (1..recommendations.products_count) -%}
+              {%- for i in (1..dots_mobile) -%}
                 <button class="relative" aria-current="{% if forloop.first %}true{% else %}false{% endif %}">
                   <span class="sr-only">{{ 'general.accessibility.go_to_item' | t: index: forloop.index }}</span>
                 </button>
