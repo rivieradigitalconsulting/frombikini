@@ -246,6 +246,24 @@
           "type": "pickup_availability",
           "disabled": true,
           "settings": {}
+        },
+        "color_variants_trecce": {
+          "type": "color_variants",
+          "settings": {
+            "current_product": "{{ product }}",
+            "color_variants": "{{ product.metafields.pdp.varianti_colore_treccia.value }}",
+            "padding_top_mobile": 10,
+            "padding_bottom_mobile": 10,
+            "padding_top_desktop": 0,
+            "padding_bottom_desktop": 0,
+            "title_spacing": 8,
+            "title_size_mobile": 13,
+            "title_size_desktop": 13,
+            "swatch_size": 25,
+            "swatch_spacing": 6,
+            "color_source": "braids",
+            "swatch_shape": "square"
+          }
         }
       },
       "block_order": [
@@ -256,6 +274,7 @@
         "color_variants_zF7YYB",
         "kiwi_size_chart_recommender_kiwi_sizing_qRhUVB",
         "variant_picker",
+        "color_variants_trecce",
         "quantity_selector",
         "buy_buttons",
         "conversion_bear_trust_badges_widget_6K67cd",

@@ -178,59 +178,73 @@
   padding-bottom: 8px !important;
 }
 
-/* ===== Colore treccia (PDP): pallini quadrati ===== */
-.color-variants__swatch--square {
-  border-radius: 0;
-}
-
-.braid-variants {
-  margin-top: 16px;
-}
-
-/* ===== Selettore varianti: stati come da tavole =====
-   Selezionata: 100% + linea sotto. Disponibile: 20%. Non disponibile: 20% + sbarra.
-   Le dimensioni del testo restano quelle del tema. */
-.variant-picker__option-values:has(> .block-swatch) {
-  gap: 4px 0;
-  margin-inline: -9px;
-}
-
+/* ===== Selettore varianti (PDP e popup) =====
+   Stile "Linea sotto" come da tavole: selezionata 100% + linea, disponibile e non disponibile attenuate, sbarra sui non
+   disponibili. Tutti i valori arrivano dalle impostazioni del blocco "Selettore varianti" nell'editor. */
 .variant-picker .block-swatch {
-  min-width: 40px;
-  padding: 2px 9px 12px;
+  font-size: var(--value-size-mobile, inherit);
+}
+
+@media screen and (min-width: 1000px) {
+  .variant-picker .block-swatch {
+    font-size: var(--value-size-desktop, inherit);
+  }
+}
+
+.block-swatch__icon {
+  width: var(--value-icon-width, 46px);
+  height: var(--value-icon-height, 30px);
+  object-fit: contain;
+}
+
+.variant-picker--underline .variant-picker__option-values:has(> .block-swatch) {
+  gap: 4px 0;
+  margin-inline: calc(var(--value-spacing) / -2);
+}
+
+.variant-picker--underline .variant-picker__option-values--icons {
+  --value-spacing: var(--value-icons-spacing);
+}
+
+.variant-picker--underline .block-swatch {
+  /* Lo spazio tra i valori è dentro l'area cliccabile */
+  min-width: calc(var(--value-line-width) + var(--value-spacing));
+  padding: 2px calc(var(--value-spacing) / 2) calc(2px + var(--value-line-thickness) + var(--value-line-spacing));
   border: 0;
   color: rgb(var(--text-color));
-  opacity: .2;
+  opacity: var(--value-opacity);
 }
 
-.variant-picker :checked + .block-swatch,
-.variant-picker .block-swatch.is-selected {
+.variant-picker--underline .block-swatch.is-disabled {
+  opacity: var(--value-disabled-opacity);
+}
+
+.variant-picker--underline :checked + .block-swatch,
+.variant-picker--underline .block-swatch.is-selected {
   opacity: 1;
 }
 
-.variant-picker .block-swatch::before,
-.variant-picker .block-swatch::after {
+.variant-picker--underline .block-swatch::before,
+.variant-picker--underline .block-swatch::after {
   position: absolute;
   inset: auto;
   left: 50%;
-  width: 22px;
-  height: 2px;
-  background: currentColor;
+  width: var(--value-line-width);
+  height: var(--value-line-thickness);
+  background: var(--value-line-color, currentColor);
   transform: translateX(-50%);
 }
 
-.variant-picker .block-swatch.is-disabled::before {
-  top: calc(50% - 6px);
+.variant-picker--underline .block-swatch.is-disabled::before {
+  top: calc(50% - var(--value-line-thickness) - var(--value-line-spacing) / 2);
 }
 
-.variant-picker :checked + .block-swatch::after,
-.variant-picker .block-swatch.is-selected::after {
+.variant-picker--underline :checked + .block-swatch::after,
+.variant-picker--underline .block-swatch.is-selected::after {
   content: "";
   bottom: 2px;
 }
 
-.block-swatch__icon {
-  width: 46px;
-  height: 30px;
-  object-fit: contain;
+.variant-picker--no-strike .block-swatch.is-disabled::before {
+  content: none;
 }

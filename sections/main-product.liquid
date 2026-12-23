@@ -552,6 +552,157 @@ quick buy information in a template, that will be extracted in JS, which ensures
           "id": "size_chart_page",
           "label": "t:sections.main_product.blocks.variant_picker.size_chart_page",
           "info": "t:sections.main_product.blocks.variant_picker.size_chart_page_info"
+        },
+        {
+          "type": "header",
+          "content": "Stile dei valori"
+        },
+        {
+          "type": "select",
+          "id": "value_style",
+          "label": "Stile",
+          "options": [
+            {
+              "value": "underline",
+              "label": "Linea sotto (tavole)"
+            },
+            {
+              "value": "box",
+              "label": "Riquadro (tema)"
+            }
+          ],
+          "default": "underline"
+        },
+        {
+          "type": "range",
+          "id": "available_opacity",
+          "label": "Opacità disponibile",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "unavailable_opacity",
+          "label": "Opacità non disponibile",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 20
+        },
+        {
+          "type": "checkbox",
+          "id": "show_unavailable_line",
+          "label": "Sbarra sui non disponibili",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "line_color",
+          "label": "Colore linea e sbarra",
+          "info": "Vuoto: colore del testo."
+        },
+        {
+          "type": "range",
+          "id": "line_width",
+          "label": "Lunghezza linea",
+          "min": 10,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 22
+        },
+        {
+          "type": "range",
+          "id": "line_thickness",
+          "label": "Spessore linea",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "unit": "px",
+          "default": 2
+        },
+        {
+          "type": "range",
+          "id": "line_spacing",
+          "label": "Distanza linea dal valore",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "values_spacing",
+          "label": "Spazio tra i valori",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "default": 18
+        },
+        {
+          "type": "number",
+          "id": "value_size_mobile",
+          "label": "Dimensione testo mobile (px)",
+          "info": "Vuoto: dimensione del tema."
+        },
+        {
+          "type": "number",
+          "id": "value_size_desktop",
+          "label": "Dimensione testo desktop (px)",
+          "info": "Vuoto: dimensione del tema."
+        },
+        {
+          "type": "header",
+          "content": "Icone delle opzioni"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_icons",
+          "label": "Mostra le icone",
+          "info": "Si gestiscono in Contenuto > Metaobject > Icona opzione.",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_selected_name",
+          "label": "Nome del valore scelto accanto al titolo",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "icon_width",
+          "label": "Larghezza icona",
+          "min": 20,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "default": 46
+        },
+        {
+          "type": "range",
+          "id": "icon_height",
+          "label": "Altezza icona",
+          "min": 16,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 30
+        },
+        {
+          "type": "range",
+          "id": "icons_spacing",
+          "label": "Spazio tra le icone",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "default": 20
         }
       ]
     },
@@ -1828,8 +1979,35 @@ quick buy information in a template, that will be extracted in JS, which ensures
     {
       "type": "color_variants",
       "name": "Color variants",
-      "limit": 1,
+      "limit": 2,
       "settings": [
+        {
+          "type": "header",
+          "content": "Tipo di colore"
+        },
+        {
+          "type": "select",
+          "id": "color_source",
+          "label": "Colore da mostrare",
+          "info": "Trecce: usa il metafield Colore treccia e resta nascosto se il campo è vuoto.",
+          "options": [
+            {
+              "value": "product",
+              "label": "Prodotto"
+            },
+            {
+              "value": "braids",
+              "label": "Trecce"
+            }
+          ],
+          "default": "product"
+        },
+        {
+          "type": "text",
+          "id": "title_label",
+          "label": "Etichetta",
+          "info": "Vuoto: Colore oppure Colore trecce, tradotto in ogni lingua."
+        },
         {
           "type": "product",
           "id": "current_product",
@@ -1901,6 +2079,48 @@ quick buy information in a template, that will be extracted in JS, which ensures
           "id": "swatch_spacing",
           "label": "Swatch spacing",
           "default": 4
+        },
+        {
+          "type": "select",
+          "id": "swatch_shape",
+          "label": "Forma",
+          "options": [
+            {
+              "value": "round",
+              "label": "Tonda"
+            },
+            {
+              "value": "square",
+              "label": "Quadrata"
+            }
+          ],
+          "default": "round"
+        },
+        {
+          "type": "color",
+          "id": "selected_color",
+          "label": "Bordo del colore scelto",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "selected_width",
+          "label": "Spessore bordo",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "selected_offset",
+          "label": "Distanza bordo",
+          "min": 0,
+          "max": 6,
+          "step": 1,
+          "unit": "px",
+          "default": 1
         }
       ]
     }

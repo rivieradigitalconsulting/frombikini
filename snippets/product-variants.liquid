@@ -1,4 +1,19 @@
+{%- comment -%}
+Swatches that link products together. The same snippet serves two kinds of colour, chosen with "color_source":
+
+* "product" (default): the colour of the product, from pdp.filter_color (Filter Color metaobject)
+* "braids": the colour of the braids, from pdp.colore_treccia (Braids Color metaobject). Nothing is rendered when the
+  current product has no braid colour.
+
+Optional: title_label (replaces the default title), swatch_shape ("round" or "square"), selected_color, selected_width, selected_offset.
+{%- endcomment -%}
+
 {% liquid
+  assign is_braids = false
+  if color_source == 'braids'
+    assign is_braids = true
+  endif
+
   assign show_block = false
   if current_product != blank and show_title != false
     assign show_block = true
@@ -6,7 +21,17 @@
     assign show_block = true
   endif
 
-  assign current_color = current_product.metafields.pdp.filter_color
+  if is_braids
+    assign current_color = current_product.metafields.pdp.colore_treccia
+    assign current_color_title = current_color.value.braids_color_title
+    if current_color.value == blank
+      assign show_block = false
+    endif
+  else
+    assign current_color = current_product.metafields.pdp.filter_color
+    assign current_color_title = current_color.value.filter_color_title
+  endif
+
   assign swatch_size = swatch_size | default: 10
 
   # Products that differ only by the braid colour share the same colour: a single dot is kept for each group, giving
@@ -15,7 +40,7 @@
   assign shown_count = 0
   for color_variant in color_variants
     assign is_duplicate = false
-    if color_variant.id != current_product.id
+    if is_braids == false and color_variant.id != current_product.id
       for braid_variant in color_variant.metafields.pdp.varianti_colore_treccia.value
         assign braid_variant_key = '|' | append: braid_variant.id | append: '|'
         if braid_variant.id != color_variant.id and shown_ids contains braid_variant_key
@@ -53,6 +78,7 @@
   endfor
 %}
 
+{% if show_block %}
 {% style %}
   .color-variants--{{ block_id }} {
     padding-top: {{ padding_top_mobile | default: 0 }}px;
@@ -74,7 +100,16 @@
   .color-variants--{{ block_id }} .color-variants__swatch {
     width: {{ swatch_size }}px;
     height: {{ swatch_size }}px;
+    {% if swatch_shape == 'square' %}border-radius: 0;{% endif %}
+    {% if selected_width != blank %}outline-width: {{ selected_width }}px;{% endif %}
+    {% if selected_offset != blank %}outline-offset: {{ selected_offset }}px;{% endif %}
   }
+
+  {% if selected_color != blank and selected_color.alpha != 0 %}
+    .color-variants--{{ block_id }} .color-variants__swatch.selected {
+      outline-color: {{ selected_color }};
+    }
+  {% endif %}
 
   .color-variants--{{ block_id }} .color-variants__heading {
     font-size: {{ title_size_mobile | default: 10 }}px;
@@ -87,13 +122,18 @@
   }
 {% endstyle %}
 
-{% if show_block %}
   <div class="color-variants--{{ block_id }}">
     {% if show_title != false %}
       <span class="color-variants__heading">
-        {% if current_color != blank and current_color.value.filter_color_title != blank %}
-          {{ 'riviera.snippets.product-variants.color_prefix' | t }}:
-          <strong>{{ current_color.value.filter_color_title }}</strong>
+        {% if current_color != blank and current_color_title != blank %}
+          {% if title_label != blank %}
+            {{ title_label }}:
+          {% elsif is_braids %}
+            {{ 'riviera.snippets.product-variants.braid_color_prefix' | t }}:
+          {% else %}
+            {{ 'riviera.snippets.product-variants.color_prefix' | t }}:
+          {% endif %}
+          <strong>{{ current_color_title }}</strong>
         {% endif %}
       </span>
     {% endif %}
@@ -106,7 +146,15 @@
           if color_variant.id == current_product.id
             assign is_selected = true
           endif
-          assign swatch_color = color_variant.metafields.pdp.filter_color
+          if is_braids
+            assign swatch_color = color_variant.metafields.pdp.colore_treccia
+            assign swatch_image = swatch_color.value.braids_color_image
+            assign swatch_hex = swatch_color.value.braids_color_hex
+          else
+            assign swatch_color = color_variant.metafields.pdp.filter_color
+            assign swatch_image = swatch_color.value.filter_color_image
+            assign swatch_hex = swatch_color.value.filter_color_hex
+          endif
 
           assign swatch_classes = 'color-variants__swatch--' | append: forloop.index | append: ' color-variants__swatch'
           if is_selected
@@ -123,10 +171,10 @@
         %}
         {% style %}
           .color-variants--{{ block_id }} .color-variants__swatch--{{ forloop.index }} {
-            {% if swatch_color.value.filter_color_image != blank %}
-              --swatch-background: url("{{ swatch_color.value.filter_color_image | image_url: width: swatch_size }}");
-            {% elsif swatch_color.value.filter_color_hex != blank %}
-              --swatch-background: {{ swatch_color.value.filter_color_hex }};
+            {% if swatch_image != blank %}
+              --swatch-background: url("{{ swatch_image | image_url: width: swatch_size }}");
+            {% elsif swatch_hex != blank %}
+              --swatch-background: {{ swatch_hex }};
             {% endif %}
           }
         {% endstyle %}

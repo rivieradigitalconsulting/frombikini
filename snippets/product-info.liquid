@@ -223,7 +223,8 @@ Supported variables
                   selector_style: block.settings.selector_style,
                   swatch_selector_style: block.settings.swatch_selector_style,
                   variant_image_options: block.settings.variant_image_options,
-                  size_chart_page: block.settings.size_chart_page -%}
+                  size_chart_page: block.settings.size_chart_page,
+                  block: block -%}
             {%- endif -%}
 
           {%- when 'product_variations' -%}
@@ -559,8 +560,7 @@ Supported variables
               assign title_spacing = block.settings.title_spacing
               assign title_size_mobile = block.settings.title_size_mobile
               assign title_size_desktop = block.settings.title_size_desktop
-              render 'product-variants', block_id: block.id, title_size_mobile: title_size_mobile, is_plp: false, title_size_desktop: title_size_desktop, title_spacing: title_spacing, current_product: current_product, color_variants: color_variants, padding_top_mobile: padding_top_mobile, padding_bottom_mobile: padding_bottom_mobile, padding_top_desktop: padding_top_desktop, padding_bottom_desktop: padding_bottom_desktop, swatch_size: swatch_size, swatch_spacing: swatch_spacing
-              render 'braid-variants', block_id: block.id, current_product: current_product, title_size_mobile: title_size_mobile, title_size_desktop: title_size_desktop, title_spacing: title_spacing, swatch_size: swatch_size, swatch_spacing: swatch_spacing
+              render 'product-variants', block_id: block.id, title_size_mobile: title_size_mobile, is_plp: false, title_size_desktop: title_size_desktop, title_spacing: title_spacing, current_product: current_product, color_variants: color_variants, padding_top_mobile: padding_top_mobile, padding_bottom_mobile: padding_bottom_mobile, padding_top_desktop: padding_top_desktop, padding_bottom_desktop: padding_bottom_desktop, swatch_size: swatch_size, swatch_spacing: swatch_spacing, color_source: block.settings.color_source, title_label: block.settings.title_label, swatch_shape: block.settings.swatch_shape, selected_color: block.settings.selected_color, selected_width: block.settings.selected_width, selected_offset: block.settings.selected_offset
             -%}
         {%- endcase -%}
       {%- endcapture -%}
@@ -570,7 +570,7 @@ Supported variables
         <div class="product-info__block-group {{ block_group_class }}" data-group-type="{{ block_group_name }}">
       {%- endif -%}
 
-      <div class="product-info__block-item" data-block-id="{{ block.id }}" data-block-type="{{ block.type | replace: '_', '-' }}" {% unless block.type == '@app' or block.type == 'accordion' %}{{ block.shopify_attributes }}{% endunless %}>
+      <div class="product-info__block-item" data-block-id="{{ block.id }}" data-block-type="{{ block.type | replace: '_', '-' }}" {% if block.type == 'color_variants' and block_content == blank %}hidden{% endif %} {% unless block.type == '@app' or block.type == 'accordion' %}{{ block.shopify_attributes }}{% endunless %}>
         {{- block_content -}}
       </div>
 

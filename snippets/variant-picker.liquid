@@ -17,6 +17,7 @@ Supported variables
 * swatch_selector_style: the selector style to use for the dedicated swatch selectors
 * variant_image_options: a list of option names for which to use the variant image selector mode
 * size_chart_page: the page to use for the size chart
+* block: the block, from which the style of the values and the icons are read
 {%- endcomment -%}
 
 {%- liquid
@@ -24,13 +25,34 @@ Supported variables
   assign size_label_list = 'general.label.size' | t | replace: ', ', ',' | downcase | split: ','
   assign variant_image_options = variant_image_options | replace: ', ', ',' | downcase | split: ','
 
+  assign value_style = block.settings.value_style | default: 'underline'
+  assign show_icons = block.settings.show_icons
+  assign show_selected_name = block.settings.show_selected_name
+
   if context == 'main_product'
     assign is_main_product = true
   endif
 -%}
 
 {%- unless product.has_only_default_variant -%}
-  <variant-picker class="variant-picker v-stack gap-4" section-id="{{ section.id }}" form-id="{{ form_id }}" context="{{ context }}" handle="{{ product.handle }}" {% if context == 'main_product' %}update-url{% endif %}>
+  {%- capture picker_style -%}
+    {%- if value_style == 'underline' -%}
+      --value-opacity: {{ block.settings.available_opacity | default: 20 | divided_by: 100.0 }};
+      --value-disabled-opacity: {{ block.settings.unavailable_opacity | default: 20 | divided_by: 100.0 }};
+      --value-line-width: {{ block.settings.line_width | default: 22 }}px;
+      --value-line-thickness: {{ block.settings.line_thickness | default: 2 }}px;
+      --value-line-spacing: {{ block.settings.line_spacing | default: 8 }}px;
+      --value-spacing: {{ block.settings.values_spacing | default: 18 }}px;
+      --value-icons-spacing: {{ block.settings.icons_spacing | default: 20 }}px;
+      {% if block.settings.line_color != blank and block.settings.line_color.alpha != 0 %}--value-line-color: {{ block.settings.line_color }};{% endif %}
+    {%- endif -%}
+    --value-icon-width: {{ block.settings.icon_width | default: 46 }}px;
+    --value-icon-height: {{ block.settings.icon_height | default: 30 }}px;
+    {% if block.settings.value_size_mobile != blank %}--value-size-mobile: {{ block.settings.value_size_mobile }}px;{% endif %}
+    {% if block.settings.value_size_desktop != blank %}--value-size-desktop: {{ block.settings.value_size_desktop }}px;{% endif %}
+  {%- endcapture -%}
+
+  <variant-picker class="variant-picker {% if value_style == 'underline' %}variant-picker--underline{% endif %} {% if block.settings.show_unavailable_line == false %}variant-picker--no-strike{% endif %} v-stack gap-4" style="{{ picker_style | strip_newlines | strip }}" section-id="{{ section.id }}" form-id="{{ form_id }}" context="{{ context }}" handle="{{ product.handle }}" {% if context == 'main_product' %}update-url{% endif %}>
     {%- comment -%}
     The variant data is outputted as a JSON, which allows the theme to emit an event with the data when the variant changes. This must not be removed.
     {%- endcomment -%}
@@ -65,7 +87,7 @@ Supported variables
         # When at least one value has an icon, the name of the selected value is shown next to the option name.
         assign has_option_icons = false
 
-        if resolved_option_selector_style == 'block'
+        if resolved_option_selector_style == 'block' and show_icons
           for option_value in option.values
             assign option_value_name = option_value.name | downcase | strip
 
@@ -88,7 +110,7 @@ Supported variables
 
             {%- if resolved_option_selector_style == 'swatch' or resolved_option_selector_style == 'variant_image' -%}
               <span>{{ option.selected_value }}</span>
-            {%- elsif has_option_icons -%}
+            {%- elsif has_option_icons and show_selected_name -%}
               <strong>{{ option.selected_value }}</strong>
             {%- endif -%}
           </div>
@@ -175,7 +197,7 @@ Supported variables
             endcase
           -%}
 
-          <div class="variant-picker__option-values {{ list_classes }}">
+          <div class="variant-picker__option-values {% if has_option_icons %}variant-picker__option-values--icons{% endif %} {{ list_classes }}">
             {% liquid
               assign name = form_id | append: '-option' | append: option.position
 
