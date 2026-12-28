@@ -23,9 +23,8 @@
         },
         "message_jbatyp": {
           "type": "message",
-          "disabled": true,
           "settings": {
-            "text": "Summer Break: gli ordini effettuati dopo venerdì 7 agosto verranno preparati con cura e spediti a partire dal 24 agosto."
+            "text": "Gli ordini effettuati dopo il 24 dicembre verranno preparati con cura e spediti a partire dal 11 gennaio"
           }
         },
         "message_YGpWWa": {
